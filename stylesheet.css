@@ -1,0 +1,10 @@
+@font-face {
+    font-family: 'Phyrexia Neue Transliteration';
+    src: url('PhyrexiaNeue-Transliteration.eot');
+    src: url('PhyrexiaNeue-Transliteration.eot?#iefix') format('embedded-opentype'),
+         url('PhyrexiaNeue-Transliteration.woff') format('woff'),
+         url('PhyrexiaNeue-Transliteration.ttf') format('truetype'),
+         url('PhyrexiaNeue-Transliteration.svg#Phyrexia Neue Transliteration') format('svg');
+    font-weight: 100;
+    font-style: italic;
+}
