@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BRAINSTORM</title>
+<meta name="claude:search" content="Organizador de brainstorms en modo oscuro. Creas bloques con el título de una idea y dentro añades subbloques con notas para desarrollarla, como los apartados de una historia. Se parece a un tablero de notas o un outliner. Se guarda en el navegador.">
+<style>
+:root{--bg:#0e1015;--surface:#171a22;--surface2:#1f2330;--border:#2a2f3e;--text:#e8eaf0;--muted:#8b91a5;--accent:#8b7cff;--font:Inter,system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.logo{display:flex;align-items:center;gap:12px;letter-spacing:.08em}
+.mana{width:40px;height:40px;flex:none}
+.sub{color:var(--muted);margin:0 0 24px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none;width:100%}
+input:focus,textarea:focus{border-color:var(--accent)}
+.bar input{flex:1;min-width:180px}
+button{cursor:pointer;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px}
+button:hover{border-color:var(--accent)}
+.primary{background:var(--accent);border-color:var(--accent);color:#0e1015;font-weight:600}
+.block{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--c);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.bh{display:flex;align-items:center;gap:8px;padding:12px 14px}
+.bh .title{background:transparent;border:none;font-size:18px;font-weight:600;padding:6px 4px}
+.bh .title:focus{background:var(--surface2)}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--c);border:none;padding:0;flex:none}
+.icon{padding:5px 9px;font-size:13px;background:transparent;border-color:transparent;color:var(--muted)}
+.icon:hover{color:var(--text);border-color:var(--border)}
+.icon.danger.arm{background:#5a1f2a;color:#fff;border-color:#a33}
+.count{color:var(--muted);font-size:13px;white-space:nowrap}
+.body{padding:0 14px 14px 14px}
+.subs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.sb{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.sbh{display:flex;align-items:center;gap:6px}
+.sbh input{background:transparent;border:none;font-weight:500;padding:4px}
+.sbh input:focus{background:var(--surface)}
+.sb textarea{background:transparent;border:none;resize:none;color:var(--muted);padding:4px;min-height:34px;overflow:hidden}
+.sb textarea:focus{color:var(--text);background:var(--surface)}
+.add{width:100%;border-style:dashed;color:var(--muted);background:transparent}
+.empty{text-align:center;color:var(--muted);padding:48px 12px;border:1px dashed var(--border);border-radius:14px}
+.closed .body{display:none}
+.banner{min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 20px 20px;background:linear-gradient(135deg,#1c1740,#0e1015) center/cover;border-bottom:1px solid var(--border)}
+.bin{width:100%;max-width:860px;margin:0 auto}
+.banner .sub{margin:0 0 14px}
+.bctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{cursor:pointer;background:rgba(31,35,48,.8);border:1px solid var(--border);border-radius:10px;padding:8px 12px;display:inline-block;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+select{font:inherit;font-size:14px;color:inherit;background:rgba(31,35,48,.8);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+#msg{color:#ff7a90;font-size:13px}
+label.icon{cursor:pointer;display:inline-block;border:1px solid transparent;border-radius:10px}
+.has-bg{background-size:cover;background-position:center}
+.has-bg .sb{background:rgba(23,26,34,.78)}
+.chev{transition:transform .15s}.closed .chev{transform:rotate(-90deg)}
+@media (max-width:520px){.bh{flex-wrap:wrap}.count{display:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600&family=Lora:wght@400;600&family=Playfair+Display:wght@400;600&family=Poppins:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Ink:wght@100..900&family=Edu+VIC+WA+NT+Hand:wght@400..700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="banner" id="banner"><div class="bin">
+  <h1 class="logo"><svg class="mana" viewBox="0 0 100 100" role="img" aria-label="Maná azul"><circle cx="50" cy="50" r="48" fill="#aae0fa" stroke="#0b0b0b" stroke-width="4"/><path d="M50 16C50 16 27 44 27 60a23 23 0 0 0 46 0C73 44 50 16 50 16Z" fill="#0b0b0b"/></svg>BRAINSTORM</h1>
+  <p class="sub">Crea bloques con tus ideas y desarrolla cada una con subbloques.</p>
+  <div class="bctl">
+    <label class="btn">🖼 Imagen de banner<input type="file" id="bannerFile" accept="image/*" hidden></label>
+    <select id="font" title="Tipografía"></select>
+    <span id="msg"></span>
+  </div>
+</div></div>
+<div class="wrap">
+  <div class="bar">
+    <input id="newTitle" placeholder="Título de una nueva idea…" autocomplete="off">
+    <button class="primary" id="addBlock">+ Nuevo bloque</button>
+    <input id="search" placeholder="Buscar…" autocomplete="off" style="max-width:200px">
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+const COLORS=['#8b7cff','#4cc9a7','#ff7a90','#ffb454','#4da3ff','#d98cff'];
+const KEY='brainstorm-board-v1';
+let state={blocks:[]};
+try{const s=localStorage.getItem(KEY);if(s)state=JSON.parse(s)}catch(e){}
+if(!state||!Array.isArray(state.blocks))state={blocks:[]};
+if(!state.blocks.length&&!localStorage.getItem(KEY+'-seen')){
+  state.blocks=[{id:uid(),title:'Título de una historia',color:0,open:true,subs:[
+    {id:uid(),title:'Introducción de la historia',note:'Presentar al protagonista y su mundo.'},
+    {id:uid(),title:'Desarrollo de la historia',note:''},
+    {id:uid(),title:'Desenlace',note:''}]}];
+}
+try{localStorage.setItem(KEY+'-seen','1')}catch(e){}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function setMsg(t){const m=document.getElementById('msg');if(m)m.textContent=t}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));setMsg('')}catch(e){setMsg('No se pudo guardar: almacenamiento lleno. Usa imágenes más pequeñas.')}}
+function readImg(file,max,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const list=document.getElementById('list');
+const q=()=>document.getElementById('search').value.trim().toLowerCase();
+
+function render(){
+  const f=q();
+  const bs=state.blocks.filter(b=>!f||b.title.toLowerCase().includes(f)||b.subs.some(s=>(s.title+' '+s.note).toLowerCase().includes(f)));
+  if(!bs.length){list.innerHTML='<div class="empty">'+(state.blocks.length?'Sin resultados.':'Aún no hay ideas. Escribe un título arriba y crea tu primer bloque.')+'</div>';return}
+  list.innerHTML=bs.map(b=>`
+  <div class="block ${b.open===false?'closed':''} ${b.bg?'has-bg':''}" data-b="${b.id}" style="--c:${COLORS[b.color%COLORS.length]};${b.bg?`background-image:linear-gradient(rgba(14,16,21,.8),rgba(14,16,21,.8)),url(${b.bg})`:''}">
+    <div class="bh">
+      <button class="icon" data-a="toggle" title="Plegar"><span class="chev">▾</span></button>
+      <button class="dot" data-a="color" title="Cambiar color"></button>
+      <input class="title" data-f="btitle" value="${esc(b.title)}" placeholder="Título de la idea">
+      <span class="count">${b.subs.length} sub</span>
+      <label class="icon" title="Imagen de fondo">🖼<input type="file" accept="image/*" data-f="bbg" hidden></label>
+      ${b.bg?'<button class="icon" data-a="bgclear" title="Quitar fondo">⛔</button>':''}
+      <button class="icon" data-a="bup" title="Subir">↑</button>
+      <button class="icon" data-a="bdown" title="Bajar">↓</button>
+      <button class="icon danger" data-a="bdel" title="Eliminar bloque">🗑</button>
+    </div>
+    <div class="body">
+      <div class="subs">${b.subs.map(s=>`
+        <div class="sb" data-s="${s.id}">
+          <div class="sbh">
+            <input data-f="stitle" value="${esc(s.title)}" placeholder="Subbloque">
+            <button class="icon" data-a="sup" title="Subir">↑</button>
+            <button class="icon" data-a="sdown" title="Bajar">↓</button>
+            <button class="icon danger" data-a="sdel" title="Eliminar">✕</button>
+          </div>
+          <textarea data-f="snote" rows="1" placeholder="Desarrolla la idea…">${esc(s.note)}</textarea>
+        </div>`).join('')}
+      </div>
+      <button class="add" data-a="sadd">+ Añadir subbloque</button>
+    </div>
+  </div>`).join('');
+  list.querySelectorAll('textarea').forEach(grow);
+}
+function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+function find(el){
+  const be=el.closest('[data-b]');const b=state.blocks.find(x=>x.id===be.dataset.b);
+  const se=el.closest('[data-s]');const s=se&&b.subs.find(x=>x.id===se.dataset.s);
+  return {b,s};
+}
+function move(arr,item,d){const i=arr.indexOf(item),j=i+d;if(j<0||j>=arr.length)return;arr.splice(i,1);arr.splice(j,0,item)}
+
+list.addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const {b,s}=find(e.target);
+  if(f==='btitle')b.title=e.target.value;
+  if(f==='stitle')s.title=e.target.value;
+  if(f==='snote'){s.note=e.target.value;grow(e.target)}
+  save();
+});
+let armed=null,armTimer;
+list.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-a]');if(!btn)return;
+  const a=btn.dataset.a;const {b,s}=find(btn);
+  if(a==='bdel'||a==='sdel'){
+    if(armed!==btn){
+      if(armed)armed.classList.remove('arm');
+      armed=btn;btn.classList.add('arm');btn.textContent='¿Seguro?';
+      clearTimeout(armTimer);armTimer=setTimeout(render,2500);return;
+    }
+    clearTimeout(armTimer);armed=null;
+    if(a==='bdel')state.blocks.splice(state.blocks.indexOf(b),1);else b.subs.splice(b.subs.indexOf(s),1);
+  }
+  else if(a==='toggle')b.open=b.open===false;
+  else if(a==='color')b.color=(b.color+1)%COLORS.length;
+  else if(a==='bgclear')delete b.bg;
+  else if(a==='bup')move(state.blocks,b,-1);
+  else if(a==='bdown')move(state.blocks,b,1);
+  else if(a==='sup')move(b.subs,s,-1);
+  else if(a==='sdown')move(b.subs,s,1);
+  else if(a==='sadd'){const n={id:uid(),title:'',note:''};b.subs.push(n);save();render();
+    const inp=list.querySelector(`[data-s="${n.id}"] input`);inp&&inp.focus();return}
+  save();render();
+});
+function addBlock(){
+  const i=document.getElementById('newTitle');
+  const title=i.value.trim();if(!title){i.focus();return}
+  state.blocks.unshift({id:uid(),title,color:state.blocks.length%COLORS.length,open:true,subs:[]});
+  i.value='';save();render();
+}
+document.getElementById('addBlock').onclick=addBlock;
+document.getElementById('newTitle').addEventListener('keydown',e=>{if(e.key==='Enter')addBlock()});
+document.getElementById('search').addEventListener('input',render);
+list.addEventListener('change',e=>{
+  if(e.target.dataset.f!=='bbg'||!e.target.files[0])return;
+  const {b}=find(e.target);
+  readImg(e.target.files[0],900,d=>{b.bg=d;save();render()});
+});
+const FONTS=[['Inter','Inter,system-ui,sans-serif'],['Poppins','Poppins,system-ui,sans-serif'],['Space Grotesk','"Space Grotesk",system-ui,sans-serif'],['Playfair Display','"Playfair Display",Georgia,serif'],['Lora','Lora,Georgia,serif'],['Caveat (manuscrita)','Caveat,cursive'],['Fira Code (mono)','"Fira Code",monospace'],['Bitcount Ink','"Bitcount Ink",system-ui,sans-serif'],['Edu VIC WA NT Hand','"Edu VIC WA NT Hand",cursive'],['Sistema','system-ui,-apple-system,"Segoe UI",sans-serif']];
+const fsel=document.getElementById('font');
+FONTS.forEach(([n,v])=>{const o=document.createElement('option');o.textContent=n;o.value=v;fsel.appendChild(o)});
+function applyLook(){
+  const f=state.font||FONTS[0][1];
+  document.documentElement.style.setProperty('--font',f);fsel.value=f;
+  document.getElementById('banner').style.background=state.banner?`linear-gradient(to top,rgba(14,16,21,.92),rgba(14,16,21,.2)),url(${state.banner}) center/cover`:'';
+}
+fsel.onchange=()=>{state.font=fsel.value;save();applyLook()};
+document.getElementById('bannerFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  readImg(f,1600,d=>{state.banner=d;save();applyLook()});e.target.value='';
+};
+applyLook();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esquema de sistema solar</title>
+<meta name="claude:search" content="Editor interactivo de esquemas de sistemas solares. Añade planetas con radio, color, textura, nombre, descripción y bloques de información, arrástralos con su órbita y añade una estrella central simple o binaria. Fondo espacial personalizable sobre negro.">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;color:#e8ecf5;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.8;z-index:0}
+#stage{position:fixed;inset:0;z-index:1;touch-action:none}
+#orbits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.star{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.planet{position:absolute;border-radius:50%;transform:translate(-50%,-50%);cursor:grab;touch-action:none}
+.planet.sel{outline:2px dashed rgba(255,255,255,.7);outline-offset:4px}
+.planet .ring{position:absolute;left:50%;top:50%;width:240%;height:60%;border:3px solid rgba(255,255,255,.55);border-radius:50%;transform:translate(-50%,-50%) rotate(-20deg);pointer-events:none}
+.planet .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:12px;white-space:nowrap;text-shadow:0 1px 3px #000;pointer-events:none}
+#panel{position:fixed;z-index:5;top:0;left:0;bottom:0;width:310px;max-width:92vw;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(10,12,22,.88);backdrop-filter:blur(8px);border-right:1px solid rgba(255,255,255,.12);overflow-y:auto;transition:transform .25s}
+#panel.hide{transform:translateX(-100%)}
+#tog{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,22,.85);color:#fff;font-size:18px;cursor:pointer}
+#panel.hide~#tog{left:10px}
+#panel:not(.hide)~#tog{left:318px}
+@media(max-width:420px){#panel:not(.hide)~#tog{left:auto;right:10px}}
+h1{font-size:16px;margin:2px 0 10px 44px}
+.tabs{display:flex;gap:4px;margin-bottom:12px}
+.tabs button{flex:1;padding:7px 4px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfd6e6;border-radius:8px;cursor:pointer;font-size:13px}
+.tabs button.on{background:#3b6cf0;border-color:#3b6cf0;color:#fff}
+.tab{display:none}.tab.on{display:block}
+label{display:block;margin:9px 0 3px;font-size:12px;color:#aab3c8}
+input,select,textarea{width:100%;padding:7px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:inherit}
+select option{color:#000}
+input[type=color]{padding:2px;height:34px}
+input[type=range]{padding:0}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{margin-top:10px;padding:9px;border:0;border-radius:8px;background:#3b6cf0;color:#fff;cursor:pointer;font:inherit;width:100%}
+.btn.sec{background:rgba(255,255,255,.12)}.btn.del{background:#b3343f}
+.blk{border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:7px;margin-top:7px}
+.blk button{margin-top:5px;background:none;border:0;color:#ff8a93;cursor:pointer;font-size:12px;padding:0}
+.hint{font-size:12px;color:#8892aa;margin:6px 0}
+#info{position:fixed;z-index:4;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:290px;max-width:calc(100vw - 24px);max-height:55vh;overflow-y:auto;padding:12px 14px;background:rgba(10,12,22,.9);border:1px solid rgba(255,255,255,.15);border-radius:12px;display:none}
+#info h2{margin:0 0 4px;font-size:17px}
+#info p{margin:4px 0;color:#cfd6e6}
+#info .b{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12)}
+#info .b strong{display:block;font-size:13px}
+#info .x{position:absolute;top:6px;right:10px;background:none;border:0;color:#aab3c8;font-size:18px;cursor:pointer}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Ink:wght@100..900&family=Edu+VIC+WA+NT+Hand:wght@400..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--pbg:rgba(8,12,20,.92);--pbgs:#080c14;--ptx:#ffffff;--ln:color-mix(in srgb,var(--ptx) 45%,transparent)}
+html,body{color:#fff;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px}
+#panel,#info{color:var(--ptx);font-family:'IBM Plex Mono',ui-monospace,monospace;border-radius:0;backdrop-filter:blur(6px);
+  background-color:var(--pbg);
+  background-image:linear-gradient(color-mix(in srgb,var(--ptx) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ptx) 7%,transparent) 1px,transparent 1px);
+  background-size:20px 20px}
+#panel{border-right:2px solid var(--ptx)}
+#info{border:1px solid var(--ptx);box-shadow:5px 5px 0 var(--ln)}
+#tog{border-radius:0;border:1px solid var(--ptx);background:var(--pbgs);color:var(--ptx)}
+h1{color:var(--ptx);-webkit-text-fill-color:var(--ptx);font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase;padding-bottom:8px;border-bottom:2px solid var(--ptx);margin:2px 0 12px 46px}
+#info h2{color:var(--ptx);-webkit-text-fill-color:var(--ptx);font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--ptx);padding-bottom:4px;margin-bottom:8px}
+#info p,#info .b strong,#info .x{color:var(--ptx)}
+#info .b{border-top:1px dashed var(--ln)}
+.tabs{gap:0}
+.tabs button{border-radius:0;border:1px solid var(--ptx);margin-left:-1px;background:transparent;color:var(--ptx);font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.tabs button.on{background:var(--ptx);color:var(--pbgs)}
+label{color:var(--ptx);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+label::before{content:'// ';opacity:.6}
+.hint{color:var(--ptx);font-size:11px;border-left:3px solid var(--ptx);padding:2px 0 2px 8px;margin:8px 0}
+input,select,textarea{border-radius:0;border:1px solid var(--ln);background:rgba(0,0,0,.35);color:var(--ptx);font:inherit;font-size:13px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--ptx);border-color:var(--ptx)}
+select option{background:var(--pbgs);color:var(--ptx)}
+::placeholder{color:var(--ptx);opacity:.5}
+input[type=range],input[type=checkbox]{accent-color:var(--ptx)}
+input[type=color]{border:1px solid var(--ptx);cursor:pointer}
+.btn{border-radius:0;border:1px solid var(--ptx);background:transparent;color:var(--ptx);font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
+.btn:hover{background:var(--ptx);color:var(--pbgs)}
+.btn.sec{background:transparent;border-style:dashed}
+.btn.del{background:transparent;border-color:var(--ptx);border-style:dotted}
+.blk{border-radius:0;border:1px solid var(--ln);border-left:3px solid var(--ptx)}
+.blk button{color:var(--ptx);text-decoration:underline;font-family:inherit}
+.planet .lbl{color:#fff;font-family:'Edu VIC WA NT Hand',cursive;font-size:14px;font-weight:600}
+.star{pointer-events:auto;cursor:pointer}
+.planet.ast{border-radius:48% 52% 45% 55%/55% 45% 52% 48%}
+.rock{position:absolute;transform:translate(-50%,-50%);border-radius:45% 55% 50% 50%;cursor:grab;touch-action:none}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage"><svg id="orbits"></svg></div>
+
+<div id="panel">
+  <h1>Analizador solar</h1>
+  <div class="tabs">
+    <button class="on" data-t="p">Planeta</button>
+    <button data-t="s">Estrella</button>
+    <button data-t="f">Ajustes</button>
+  </div>
+
+  <div class="tab on" id="t-p">
+    <div class="hint" id="mode">Nuevo cuerpo. Haz clic en un cuerpo del lienzo para editarlo.</div>
+    <label>Tipo de cuerpo</label>
+    <select id="f-kind"><option value="planeta">Planeta</option><option value="luna">Luna / satélite</option><option value="asteroide">Asteroide</option><option value="cinturon">Conjunto de asteroides (cinturón)</option></select>
+    <div id="g-parent" style="display:none"><label>Orbita alrededor de</label><select id="f-parent"></select></div>
+    <div class="row">
+      <div><label id="lbl-r">Radio (px)</label><input id="f-r" type="number" min="1" max="200" value="24"></div>
+      <div><label>Color</label><input id="f-color" type="color" value="#4f9dde"></div>
+    </div>
+    <div id="g-belt" style="display:none"><div class="row"><div><label>Distancia (px)</label><input id="f-dist" type="number" min="20" value="260"></div><div><label>Anchura (px)</label><input id="f-width" type="number" min="4" value="60"></div></div><label>Cantidad de rocas</label><input id="f-count" type="number" min="1" max="400" value="80"></div>
+    <div id="g-tex"><label>Textura</label>
+    <select id="f-tex">
+      <option value="liso">Liso</option>
+      <option value="degradado">Degradado</option>
+      <option value="bandas">Bandas</option>
+      <option value="manchas">Manchas</option>
+      <option value="anillos">Con anillos</option>
+    </select></div>
+    <label>Nombre</label><input id="f-name" value="Planeta">
+    <label>Descripción</label><textarea id="f-desc"></textarea>
+    <label>Bloques de información</label>
+    <div id="blocks"></div>
+    <button class="btn sec" id="addBlock">+ Añadir bloque</button>
+    <button class="btn" id="main">Añadir planeta</button>
+    <button class="btn sec" id="newP" style="display:none">Deseleccionar / nuevo</button>
+    <button class="btn del" id="delP" style="display:none">Eliminar planeta</button>
+    <label style="margin-top:14px"><input type="checkbox" id="anim" style="width:auto;margin-right:6px">Animar órbitas</label>
+  </div>
+
+  <div class="tab" id="t-s">
+    <label>Estrella central</label>
+    <select id="s-mode">
+      <option value="none">Ninguna</option>
+      <option value="single">Simple</option>
+      <option value="binary">Binaria</option>
+    </select>
+    <div id="s1">
+      <label>Nombre (estrella 1)</label><input id="s-n1" value="Sol">
+      <label>Estado (estrella 1)</label><select id="s-st1"></select>
+      <label>Color (estrella 1)</label><input id="s-c1" type="color" value="#ffcc33">
+      <label>Radio (estrella 1): <span id="v1"></span> px</label><input id="s-r1" type="range" min="8" max="120" value="40">
+    </div>
+    <div id="s2" style="display:none">
+      <label>Nombre (estrella 2)</label><input id="s-n2" value="Estrella B">
+      <label>Estado (estrella 2)</label><select id="s-st2"></select>
+      <label>Color (estrella 2)</label><input id="s-c2" type="color" value="#ff6a3d">
+      <label>Radio (estrella 2): <span id="v2"></span> px</label><input id="s-r2" type="range" min="8" max="120" value="26">
+    </div>
+  </div>
+
+  <div class="tab" id="t-f">
+    <div class="hint">MENÚ</div>
+    <div class="row">
+      <div><label>Fondo del menú</label><input id="m-bg" type="color" value="#080c14"></div>
+      <div><label>Color de letra</label><input id="m-tx" type="color" value="#ffffff"></div>
+    </div>
+    <label>Opacidad del menú</label><input id="m-op" type="range" min="40" max="100" value="92">
+    <div class="hint" style="margin-top:16px">FONDO DEL LIENZO</div>
+    <div class="hint">Por defecto se usa la imagen espacial sobre fondo negro con opacidad 0.8, siempre cubriendo toda la pantalla.</div>
+    <label>URL de imagen</label><input id="bg-url" placeholder="https://...">
+    <button class="btn" id="bg-apply">Aplicar URL</button>
+    <label>O subir una imagen</label><input id="bg-file" type="file" accept="image/*">
+    <button class="btn sec" id="bg-reset">Restaurar fondo por defecto</button>
+  </div>
+</div>
+<button id="tog" title="Mostrar u ocultar panel">☰</button>
+
+<div id="info"><button class="x" id="ix">×</button><div id="ic"></div></div>
+
+<script>
+const BG="https://images.unsplash.com/photo-1548625361-58a9b86aa83b?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
+const $=id=>document.getElementById(id);
+const stage=$('stage'),svg=$('orbits');
+let planets=[],sel=null,uid=1,draft,starSel=0,star={mode:'single',c1:'#ffcc33',r1:40,c2:'#ff6a3d',r2:26};
+const els={},orbs={};
+const cx=()=>innerWidth/2, cy=()=>innerHeight/2;
+
+/* Fondo */
+function setBg(u){$('bg').style.backgroundImage=u?`url("${u}")`:'none'}
+setBg(BG);
+$('bg-apply').onclick=()=>{const u=$('bg-url').value.trim();if(u)setBg(u)};
+$('bg-reset').onclick=()=>{setBg(BG);$('bg-url').value=''};
+$('bg-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setBg(r.result);r.readAsDataURL(f)};
+
+/* Color */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(h,t,a)=>'rgb('+rgb(h).map(v=>Math.round(v+(t-v)*a)).join(',')+')';
+const lt=h=>mix(h,255,.45), dk=h=>mix(h,0,.45);
+
+function texture(p){
+  const c=p.color,r=p.r;
+  switch(p.tex){
+    case 'degradado':case 'anillos':return `radial-gradient(circle at 30% 28%,${lt(c)},${c} 55%,${dk(c)})`;
+    case 'bandas':return `repeating-linear-gradient(0deg,${c} 0 ${r*.22}px,${dk(c)} ${r*.22}px ${r*.4}px,${lt(c)} ${r*.4}px ${r*.55}px)`;
+    case 'manchas':return `radial-gradient(circle at 25% 30%,${dk(c)} 0 12%,transparent 13%),radial-gradient(circle at 65% 62%,${dk(c)} 0 18%,transparent 19%),radial-gradient(circle at 70% 20%,${lt(c)} 0 9%,transparent 10%),${c}`;
+    default:return c;
+  }
+}
+
+/* Estrellas */
+function renderStars(){
+  stage.querySelectorAll('.star').forEach(e=>e.remove());
+  if(star.mode==='none')return;
+  const mk=(c,r,x,i)=>{const d=document.createElement('div');d.className='star';d.onpointerdown=e=>{e.stopPropagation();select(null);starSel=i;refreshInfo()};
+    d.style.cssText=`width:${r*2}px;height:${r*2}px;left:${cx()+x}px;top:${cy()}px;background:radial-gradient(circle,#fff 0,${c} 55%,${lt(c)} 100%);box-shadow:0 0 ${r*.8}px ${r*.3}px ${c},0 0 ${r*2.2}px ${r*.6}px ${c}55`;
+    stage.insertBefore(d,svg.nextSibling)};
+  if(star.mode==='single')mk(star.c1,star.r1,0,1);
+  else{const gap=star.r1+star.r2+10,t=star.r1+star.r2;
+    mk(star.c1,star.r1,-gap*star.r2/t,1);mk(star.c2,star.r2,gap*star.r1/t,2)}
+}
+function bindStar(){
+  const g=()=>{star.mode=$('s-mode').value;star.n1=$('s-n1').value;star.n2=$('s-n2').value;star.st1=$('s-st1').value;star.st2=$('s-st2').value;star.c1=$('s-c1').value;star.r1=+$('s-r1').value;star.c2=$('s-c2').value;star.r2=+$('s-r2').value;
+    $('v1').textContent=star.r1;$('v2').textContent=star.r2;$('s1').style.display=star.mode==='none'?'none':'block';
+    $('s2').style.display=star.mode==='binary'?'block':'none';renderStars();refreshInfo()};
+  const STATES=['Protoestrella','Secuencia principal','Subgigante','Gigante roja','Supergigante','Enana roja','Enana blanca','Estrella de neutrones','Púlsar','Nova / supernova'];
+  ['s-st1','s-st2'].forEach((i,k)=>{$(i).replaceChildren(...STATES.map(s=>new Option(s)));$(i).value=k?'Enana roja':'Secuencia principal'});
+  ['s-mode','s-n1','s-n2','s-st1','s-st2','s-c1','s-r1','s-c2','s-r2'].forEach(i=>$(i).oninput=g);$('s-mode').value='single';g();
+}
+
+/* Planetas */
+function renderPlanets(){
+  Object.values(els).forEach(e=>e.remove());svg.innerHTML='';
+  for(const k in els)delete els[k];
+  planets.forEach(p=>{
+    if(p.kind==='cinturon'){mkBelt(p);return}
+    const d=document.createElement('div');d.className='planet'+(p===sel?' sel':'')+(p.kind==='asteroide'?' ast':'');
+    d.style.cssText=`width:${p.r*2}px;height:${p.r*2}px;background:${texture(p)};box-shadow:inset ${-p.r*.35}px ${-p.r*.3}px ${p.r*.6}px rgba(0,0,0,.6),0 0 ${p.r*.4}px rgba(255,255,255,.12)`;
+    if(p.tex==='anillos'){const g=document.createElement('div');g.className='ring';g.style.borderColor=lt(p.color);d.appendChild(g)}
+    const l=document.createElement('div');l.className='lbl';l.textContent=p.name;d.appendChild(l);
+    d.onpointerdown=e=>startDrag(e,p);
+    stage.appendChild(d);els[p.id]=d;
+    const o=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    o.setAttribute('fill','none');o.setAttribute('stroke','rgba(255,255,255,.28)');o.setAttribute('stroke-width','1');
+    svg.appendChild(o);orbs[p.id]=o;
+  });
+  place();
+}
+const byId=id=>planets.find(q=>q.id===id);
+function origin(p){const q=p.kind==='luna'&&byId(p.parent);return q?[cx()+q.x,cy()+q.y]:[cx(),cy()]}
+function mkBelt(p){
+  p.rocks=p.rocks||[];
+  while(p.rocks.length<p.count)p.rocks.push({a:Math.random()*6.283,o:Math.random()*2-1,s:.4+Math.random()*.6});
+  p.rocks.length=Math.min(p.rocks.length,p.count);
+  const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0';
+  p.rocks.forEach(k=>{const e=document.createElement('div');e.className='rock';const s=Math.max(1.5,p.r*k.s);
+    e.style.cssText=`width:${s*2}px;height:${s*2}px;background:${k.s>.7?lt(p.color):k.s>.45?p.color:dk(p.color)}`;
+    e.onpointerdown=ev=>startDrag(ev,p);d.appendChild(e)});
+  stage.appendChild(d);els[p.id]=d;
+  const o=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  o.setAttribute('fill','none');o.setAttribute('stroke',p===sel?'rgba(255,255,255,.18)':'rgba(255,255,255,.07)');
+  svg.appendChild(o);orbs[p.id]=o;
+}
+function place(){
+  planets.forEach(p=>{
+    const d=els[p.id],o=orbs[p.id];if(!d)return;
+    if(p.kind==='cinturon'){
+      d.style.left=cx()+'px';d.style.top=cy()+'px';
+      d.childNodes.forEach((e,i)=>{const k=p.rocks[i],rr=p.dist+k.o*p.width/2,a=k.a+(p.rot||0);e.style.left=Math.cos(a)*rr+'px';e.style.top=Math.sin(a)*rr+'px'});
+      o.setAttribute('cx',cx());o.setAttribute('cy',cy());o.setAttribute('r',p.dist);o.setAttribute('stroke-width',p.width);return}
+    const [ox,oy]=origin(p);
+    d.style.left=ox+p.x+'px';d.style.top=oy+p.y+'px';
+    o.setAttribute('cx',ox);o.setAttribute('cy',oy);o.setAttribute('r',Math.hypot(p.x,p.y));
+  });
+}
+let drag=null;
+function startDrag(e,p){
+  e.preventDefault();
+  const [qx,qy]=origin(p);
+  drag={p,sx:e.clientX,sy:e.clientY,ox:(p.x||0)-(e.clientX-qx),oy:(p.y||0)-(e.clientY-qy),moved:false};
+  select(p);
+  addEventListener('pointermove',mv);addEventListener('pointerup',up,{once:true});
+}
+function mv(e){
+  if(!drag)return;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>3)drag.moved=true;
+  const p=drag.p;
+  if(p.kind==='cinturon'){p.dist=Math.max(20,Math.hypot(e.clientX-cx(),e.clientY-cy()));$('f-dist').value=Math.round(p.dist)}
+  else{const [qx,qy]=origin(p);p.x=e.clientX-qx+drag.ox;p.y=e.clientY-qy+drag.oy}
+  place();
+}
+function up(){removeEventListener('pointermove',mv);drag=null}
+
+/* Formulario */
+const KD={planeta:{r:24,color:'#4f9dde',tex:'degradado'},luna:{r:8,color:'#cfcfcf',tex:'manchas'},asteroide:{r:6,color:'#9a8f86',tex:'manchas'},cinturon:{r:3,color:'#a89a8c',tex:'liso'}};
+const KN={planeta:'Planeta',luna:'Luna',asteroide:'Asteroide',cinturon:'Cinturón'};
+const newDraft=(k='planeta')=>({kind:k,...KD[k],name:KN[k]+' '+uid,desc:'',blocks:[],parent:(planets.find(q=>q.kind==='planeta')||{}).id||0,dist:260,width:60,count:80});
+function loadForm(){
+  $('f-r').value=draft.r;$('f-color').value=draft.color;$('f-tex').value=draft.tex;$('f-name').value=draft.name;$('f-desc').value=draft.desc;
+  renderBlocks();
+  const k=draft.kind;
+  $('f-kind').value=k;$('f-kind').disabled=!!sel;
+  $('f-dist').value=Math.round(draft.dist||260);$('f-width').value=draft.width||60;$('f-count').value=draft.count||80;
+  $('f-parent').replaceChildren(...planets.filter(q=>q.kind==='planeta').map(q=>new Option(q.name,q.id)));$('f-parent').value=draft.parent;
+  $('g-parent').style.display=k==='luna'?'block':'none';$('g-belt').style.display=k==='cinturon'?'block':'none';$('g-tex').style.display=k==='cinturon'?'none':'block';
+  $('lbl-r').textContent=k==='cinturon'?'Radio máx. de roca (px)':'Radio (px)';
+  $('mode').textContent=sel?'Editando «'+sel.name+'». Los cambios se aplican al instante.':'Nuevo cuerpo. Haz clic en un cuerpo del lienzo para editarlo.';
+  $('main').style.display=sel?'none':'block';$('newP').style.display=$('delP').style.display=sel?'block':'none';
+}
+function renderBlocks(){
+  const w=$('blocks');w.innerHTML='';
+  draft.blocks.forEach((b,i)=>{
+    const d=document.createElement('div');d.className='blk';
+    const t=document.createElement('input');t.placeholder='Título del bloque';t.value=b.t;
+    const x=document.createElement('textarea');x.placeholder='Contenido';x.value=b.x;
+    const r=document.createElement('button');r.textContent='Quitar bloque';
+    t.oninput=()=>{b.t=t.value;refreshInfo()};x.oninput=()=>{b.x=x.value;refreshInfo()};
+    r.onclick=()=>{draft.blocks.splice(i,1);renderBlocks();refreshInfo()};
+    d.append(t,x,r);w.appendChild(d);
+  });
+}
+$('addBlock').onclick=()=>{draft.blocks.push({t:'',x:''});renderBlocks()};
+$('f-kind').oninput=()=>{const o=draft;draft=newDraft($('f-kind').value);draft.desc=o.desc;draft.blocks=o.blocks;loadForm()};
+[['f-r','r',Number],['f-color','color',String],['f-tex','tex',String],['f-name','name',String],['f-desc','desc',String],['f-parent','parent',Number],['f-dist','dist',Number],['f-width','width',Number],['f-count','count',Number]].forEach(([id,k,fn])=>{
+  $(id).oninput=()=>{let v=fn($(id).value);if(k==='r')v=Math.max(2,Math.min(200,v||2));if(k==='dist')v=Math.max(20,v||20);if(k==='width')v=Math.max(4,Math.min(400,v||4));if(k==='count')v=Math.max(1,Math.min(400,Math.round(v)||1));draft[k]=v;
+    if(sel){renderPlanets();refreshInfo()}};
+});
+$('main').onclick=()=>{
+  const a=Math.random()*Math.PI*2,k=draft.kind;
+  let d=Math.max(110,60+planets.length*70)+Math.random()*30,x=0,y=0;
+  if(k==='luna'){const q=byId(draft.parent);if(!q){$('mode').textContent='Primero añade un planeta al que orbitar.';return}d=q.r+draft.r+22+Math.random()*14}
+  if(k!=='cinturon'){x=Math.cos(a)*d;y=Math.sin(a)*d}
+  const p={...draft,blocks:draft.blocks.map(b=>({...b})),id:uid++,x,y};
+  planets.push(p);select(p);
+};
+$('newP').onclick=()=>select(null);
+$('delP').onclick=()=>{planets=planets.filter(p=>p!==sel&&!(p.kind==='luna'&&p.parent===sel.id));select(null,true)};
+function select(p,force){
+  starSel=0;sel=p;draft=p||newDraft();
+  renderPlanets();loadForm();refreshInfo();
+}
+
+/* Info */
+function refreshInfo(){
+  const box=$('info'),c=$('ic');
+  if(starSel&&!sel){
+    const i=starSel;if(star.mode==='none'||(i===2&&star.mode!=='binary')){box.style.display='none';return}
+    c.innerHTML='';
+    const h=document.createElement('h2');h.textContent=star['n'+i]||'Estrella';c.appendChild(h);
+    [['Estado',star['st'+i]],['Radio',star['r'+i]+' px'],['Sistema',star.mode==='binary'?'Binario':'Simple']].forEach(([k,v])=>{const p=document.createElement('p');p.textContent=k+': '+v;c.appendChild(p)});
+    box.style.display='block';return}
+  if(!sel){box.style.display='none';return}
+  c.innerHTML='';
+  const h=document.createElement('h2');h.textContent=sel.name;c.appendChild(h);
+  const kl={planeta:'Planeta · radio '+sel.r+' px',luna:'Luna de '+((byId(sel.parent)||{}).name||'—'),asteroide:'Asteroide · radio '+sel.r+' px',cinturon:'Conjunto de asteroides · '+sel.count+' rocas'}[sel.kind];
+  const m=document.createElement('p');m.textContent=kl;c.appendChild(m);
+  if(sel.desc){const p=document.createElement('p');p.textContent=sel.desc;c.appendChild(p)}
+  sel.blocks.forEach(b=>{if(!b.t&&!b.x)return;const d=document.createElement('div');d.className='b';
+    const s=document.createElement('strong');s.textContent=b.t;const p=document.createElement('p');p.textContent=b.x;d.append(s,p);c.appendChild(d)});
+  box.style.display='block';
+}
+$('ix').onclick=()=>select(null);
+
+/* UI */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));
+});
+$('tog').onclick=()=>$('panel').classList.toggle('hide');
+stage.addEventListener('pointerdown',e=>{if(e.target===stage||e.target===svg)select(null)});
+addEventListener('resize',()=>{renderStars();place()});
+
+/* Animación */
+let last=0;
+function tick(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if($('anim').checked)planets.forEach(p=>{
+    if(drag&&drag.p===p)return;
+    if(p.kind==='cinturon'){p.rot=(p.rot||0)+dt*(40/Math.pow(p.dist,.9));return}
+    const r=Math.hypot(p.x,p.y)||1,a=Math.atan2(p.y,p.x)+dt*(p.kind==='luna'?14/Math.pow(r,.8):60/Math.pow(r,.9));
+    p.x=Math.cos(a)*r;p.y=Math.sin(a)*r;
+  });
+  if($('anim').checked)place();
+  requestAnimationFrame(tick);
+}
+
+/* Menú */
+function applyMenu(){
+  const h=$('m-bg').value,[r,g,b]=rgb(h),s=document.documentElement.style;
+  s.setProperty('--pbg',`rgba(${r},${g},${b},${$('m-op').value/100})`);
+  s.setProperty('--pbgs',h);s.setProperty('--ptx',$('m-tx').value);
+}
+['m-bg','m-tx','m-op'].forEach(i=>$(i).oninput=applyMenu);
+
+/* Inicio */
+bindStar();
+[{r:14,color:'#b5b5b5',tex:'manchas',name:'Mercurio',desc:'Planeta rocoso cercano a la estrella.',x:110,y:-40},
+ {r:26,color:'#4f9dde',tex:'degradado',name:'Planeta azul',desc:'Mundo con océanos.',x:-60,y:190},
+ {r:30,color:'#d9a066',tex:'anillos',name:'Gigante anillado',desc:'Gigante gaseoso con anillos.',x:-300,y:-60}]
+ .forEach(p=>planets.push({...p,kind:'planeta',id:uid++,blocks:p.name==='Mercurio'?[{t:'Dato',x:'Sin atmósfera significativa.'}]:[]}));
+planets.push({kind:'luna',id:uid++,parent:2,r:7,color:'#cfcfcf',tex:'manchas',name:'Luna azul',desc:'Satélite natural del planeta azul.',blocks:[],x:42,y:-10},{kind:'cinturon',id:uid++,r:3,color:'#a89a8c',tex:'liso',name:'Cinturón principal',desc:'Conjunto de asteroides entre planetas.',blocks:[],x:0,y:0,dist:245,width:50,count:90});
+draft=newDraft();renderPlanets();loadForm();
+requestAnimationFrame(tick);
+if(innerWidth<700)$('panel').classList.add('hide');
+</script>
+</body>
+</html>

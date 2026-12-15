@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equilibra — Gestión de Obligaciones y Ocio</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Variables dinámicas para personalización de botones y acentos */
+        :root {
+            --btn-primary: #6366f1;
+            --btn-hover: #4f46e5;
+            --btn-glow: rgba(99, 102, 241, 0.35);
+            --btn-contrast: #ffffff;
+
+            --duty-accent: #6366f1;
+            --duty-soft: rgba(99, 102, 241, 0.14);
+            --duty-border: rgba(99, 102, 241, 0.35);
+
+            --leisure-accent: #10b981;
+            --leisure-soft: rgba(16, 185, 129, 0.14);
+            --leisure-border: rgba(16, 185, 129, 0.35);
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #f8fafc;
+            color-scheme: dark;
+        }
+
+        /* Superficies oscuras sofisticadas */
+        .surface-card {
+            background-color: #131c31;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+        }
+
+        .surface-subcard {
+            background-color: #0f1626;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Clases dinámicas controladas por variables CSS */
+        .btn-dynamic {
+            background-color: var(--btn-primary);
+            color: var(--btn-contrast);
+            box-shadow: 0 4px 16px -2px var(--btn-glow);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-dynamic:hover {
+            background-color: var(--btn-hover);
+            box-shadow: 0 6px 22px -1px var(--btn-glow);
+            transform: translateY(-1px);
+        }
+        .btn-dynamic:active {
+            transform: scale(0.98);
+        }
+
+        .filter-btn.active {
+            background-color: var(--btn-primary);
+            color: var(--btn-contrast);
+            box-shadow: 0 4px 14px -2px var(--btn-glow);
+        }
+
+        /* Acabados dinámicos por categoría */
+        .duty-card-top {
+            border-top: 3px solid var(--duty-accent);
+        }
+        .leisure-card-top {
+            border-top: 3px solid var(--leisure-accent);
+        }
+
+        /* Inputs de color nativos estilizados */
+        input[type="color"] {
+            -webkit-appearance: none;
+            appearance: none;
+            border: none;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+        }
+
+        /* Animaciones suaves */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .task-enter {
+            animation: fadeInScale 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Personalización de scrollbar oscuro */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27354f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b4f75;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-white">
+
+    <!-- Barra Superior / Header -->
+    <header class="bg-[#0b0f19]/85 backdrop-blur-xl border-b border-white/[0.08] sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo y Título -->
+            <div class="flex items-center gap-3">
+                <div 
+                    id="brandLogoBox"
+                    class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg transition-all duration-300"
+                    style="background: linear-gradient(135deg, var(--duty-accent), var(--leisure-accent)); box-shadow: 0 4px 18px -2px var(--btn-glow);"
+                >
+                    <i class="ph-bold ph-scales text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-50 flex items-center gap-2">
+                        Equilibra
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300 border border-white/10">
+                            Dark Edition
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Gestiona tus obligaciones sin olvidar tu tiempo libre</p>
+                </div>
+            </div>
+
+            <!-- Controles Globales: Buscador, Selector de Colores y Backup -->
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-1 sm:flex-initial justify-end max-w-xl w-full sm:w-auto">
+                <!-- Buscador -->
+                <div class="relative flex-1 sm:w-56 md:w-64">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Buscar tareas o etiquetas..." 
+                        class="w-full pl-9 pr-8 py-2 bg-[#131c31] hover:bg-[#18233d] focus:bg-[#18233d] border border-white/10 focus:border-white/25 rounded-xl text-sm text-slate-100 transition-all outline-none placeholder:text-slate-500"
+                    >
+                    <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1" title="Limpiar búsqueda">
+                        <i class="ph-bold ph-x text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Botón Selector de Colores (Abre/cierra panel de personalización) -->
+                <button 
+                    id="toggleThemePanelBtn" 
+                    class="p-2.5 rounded-xl bg-[#131c31] hover:bg-[#1a2642] border border-white/10 text-slate-200 transition-all flex items-center gap-2 text-sm font-medium shrink-0"
+                    title="Personalizar colores de botones y acentos"
+                    aria-expanded="false"
+                >
+                    <span class="w-3.5 h-3.5 rounded-full border border-white/40 shadow-xs" style="background-color: var(--btn-primary);"></span>
+                    <i class="ph-bold ph-palette text-base"></i>
+                    <span class="hidden md:inline">Colores</span>
+                </button>
+
+                <!-- Botón Importar JSON -->
+                <label 
+                    class="p-2.5 rounded-xl bg-[#131c31] hover:bg-[#1a2642] border border-white/10 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5 text-sm font-medium shrink-0"
+                    title="Importar copia de seguridad JSON"
+                >
+                    <i class="ph-bold ph-upload-simple text-base"></i>
+                    <input type="file" id="importInput" accept=".json,application/json" class="hidden">
+                </label>
+
+                <!-- Botón Exportar JSON -->
+                <button 
+                    id="exportBtn" 
+                    class="p-2.5 rounded-xl bg-[#131c31] hover:bg-[#1a2642] border border-white/10 text-slate-300 hover:text-white transition-all flex items-center gap-1.5 text-sm font-medium shrink-0"
+                    title="Exportar tareas y pasos a archivo JSON"
+                >
+                    <i class="ph-bold ph-download-simple text-base"></i>
+                    <span class="hidden lg:inline">Exportar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Panel Desplegable: Personalización de Colores -->
+        <div id="themeCustomizerPanel" class="hidden border-t border-white/[0.08] bg-[#0e1424]/95 backdrop-blur-xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    
+                    <!-- Bloque 1: Color Principal de Botones -->
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-duotone ph-cursor-click text-base" style="color: var(--btn-primary);"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Color de Botones y Filtros</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2" id="btnSwatches">
+                            <!-- Swatches generados por JS -->
+                            <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 cursor-pointer text-xs text-slate-300" title="Elegir color personalizado">
+                                <input type="color" id="customBtnColor" value="#6366f1" class="w-5 h-5">
+                                <span>Libre</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Divisor vertical en escritorio -->
+                    <div class="hidden lg:block w-px h-12 bg-white/10"></div>
+
+                    <!-- Bloque 2: Acento de Obligaciones -->
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-duotone ph-briefcase text-base" style="color: var(--duty-accent);"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Acento Obligaciones</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2" id="dutySwatches">
+                            <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 cursor-pointer text-xs text-slate-300" title="Color personalizado para Obligaciones">
+                                <input type="color" id="customDutyColor" value="#6366f1" class="w-5 h-5">
+                                <span>Libre</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Divisor vertical en escritorio -->
+                    <div class="hidden lg:block w-px h-12 bg-white/10"></div>
+
+                    <!-- Bloque 3: Acento de Ocio + Restablecer -->
+                    <div class="flex flex-wrap items-end justify-between lg:justify-end gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <i class="ph-duotone ph-sun-horizon text-base" style="color: var(--leisure-accent);"></i>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Acento Ocio</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2" id="leisureSwatches">
+                                <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 cursor-pointer text-xs text-slate-300" title="Color personalizado para Ocio">
+                                    <input type="color" id="customLeisureColor" value="#10b981" class="w-5 h-5">
+                                    <span>Libre</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button 
+                            id="resetColorsBtn" 
+                            class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5"
+                            title="Volver a los colores originales"
+                        >
+                            <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                            <span>Restablecer</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Panel Superior: Indicador de Equilibrio Vida-Trabajo + Formulario Rápido -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            
+            <!-- Tarjeta 1: Indicador Visual de Equilibrio -->
+            <div class="lg:col-span-5 surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="ph-fill ph-sparkle text-amber-400 text-sm"></i>
+                            Equilibrio Vida-Trabajo
+                        </h2>
+                        <span id="balanceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/[0.07] text-slate-200 border border-white/10">
+                            Calculando...
+                        </span>
+                    </div>
+                    <p id="balanceMessage" class="text-sm text-slate-300 mb-5 leading-relaxed">
+                        Completa obligaciones y disfruta de tu ocio para mantener una armonía saludable.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Barra de Progreso Dual Comparativa -->
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="flex items-center gap-1.5" style="color: var(--duty-accent);">
+                                <span class="w-2 h-2 rounded-full" style="background-color: var(--duty-accent);"></span>
+                                Obligaciones: <span id="dutyStatsText" class="text-slate-200">0/0 (0%)</span>
+                            </span>
+                            <span class="flex items-center gap-1.5" style="color: var(--leisure-accent);">
+                                Ocio: <span id="leisureStatsText" class="text-slate-200">0/0 (0%)</span>
+                                <span class="w-2 h-2 rounded-full" style="background-color: var(--leisure-accent);"></span>
+                            </span>
+                        </div>
+                        
+                        <!-- Barra combinada de proporción completada -->
+                        <div class="w-full h-3.5 bg-[#0b0f19] rounded-full overflow-hidden flex p-0.5 border border-white/10">
+                            <div id="dutyProgressBar" class="h-full rounded-l-full transition-all duration-500 ease-out" style="width: 50%; background-color: var(--duty-accent);"></div>
+                            <div id="leisureProgressBar" class="h-full rounded-r-full transition-all duration-500 ease-out" style="width: 50%; background-color: var(--leisure-accent);"></div>
+                        </div>
+                    </div>
+
+                    <!-- Barras individuales de progreso -->
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/[0.06]">
+                        <div class="surface-subcard rounded-xl p-3">
+                            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-300">Deberes cumplidos</span>
+                                <span id="dutyRateBadge" style="color: var(--duty-accent);">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+                                <div id="dutyIndividualBar" class="h-full transition-all duration-500" style="width: 0%; background-color: var(--duty-accent);"></div>
+                            </div>
+                        </div>
+                        <div class="surface-subcard rounded-xl p-3">
+                            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-300">Ocio disfrutado</span>
+                                <span id="leisureRateBadge" style="color: var(--leisure-accent);">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+                                <div id="leisureIndividualBar" class="h-full transition-all duration-500" style="width: 0%; background-color: var(--leisure-accent);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 2: Formulario Rápido de Creación -->
+            <div class="lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3.5 flex items-center gap-1.5">
+                        <i class="ph-bold ph-plus-circle text-base" style="color: var(--btn-primary);"></i>
+                        Añadir Nueva Actividad
+                    </h2>
+                    
+                    <form id="taskForm" class="space-y-4">
+                        <!-- Selector Visual de Categoría -->
+                        <div class="grid grid-cols-2 gap-3" id="categorySelectorGrid">
+                            <button 
+                                type="button" 
+                                data-cat="duty"
+                                id="catBtnDuty"
+                                class="cat-choice-btn p-3 rounded-xl border transition-all flex items-center justify-center gap-2 font-semibold text-sm cursor-pointer"
+                            >
+                                <i class="ph-duotone ph-briefcase text-lg" style="color: var(--duty-accent);"></i>
+                                <span>Obligación</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                data-cat="leisure"
+                                id="catBtnLeisure"
+                                class="cat-choice-btn p-3 rounded-xl border transition-all flex items-center justify-center gap-2 font-semibold text-sm cursor-pointer"
+                            >
+                                <i class="ph-duotone ph-game-controller text-lg" style="color: var(--leisure-accent);"></i>
+                                <span>Ocio</span>
+                            </button>
+                        </div>
+
+                        <!-- Título de la tarea -->
+                        <div>
+                            <input 
+                                type="text" 
+                                id="taskTitle" 
+                                required 
+                                placeholder="¿Qué necesitas hacer o qué te apetece disfrutar?" 
+                                class="w-full px-4 py-2.5 bg-[#0f1626] focus:bg-[#162036] border border-white/10 focus:border-white/30 rounded-xl text-sm text-slate-100 placeholder:text-slate-500 transition-all outline-none"
+                            >
+                        </div>
+
+                        <!-- Sección de Pasos / Subtareas en el formulario de creación -->
+                        <div class="surface-subcard rounded-xl p-3 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                                    <i class="ph-bold ph-list-checks text-sm" style="color: var(--btn-primary);"></i>
+                                    Pasos / Subtareas <span class="text-slate-500 font-normal">(opcional)</span>
+                                </span>
+                                <span id="draftStepsCounter" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-400 hidden">
+                                    0 pasos
+                                </span>
+                            </div>
+
+                            <!-- Input rápido para añadir paso borrador -->
+                            <div class="flex items-center gap-2">
+                                <input 
+                                    type="text" 
+                                    id="draftStepInput" 
+                                    placeholder="Escribe un paso y pulsa Enter o '+'..." 
+                                    class="flex-1 px-3 py-1.5 bg-[#0b0f19] focus:bg-[#131c31] border border-white/10 focus:border-white/25 rounded-lg text-xs text-slate-200 placeholder:text-slate-500 outline-none transition-all"
+                                >
+                                <button 
+                                    type="button" 
+                                    id="addDraftStepBtn"
+                                    class="px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer shrink-0"
+                                    title="Añadir paso a la tarea"
+                                >
+                                    <i class="ph-bold ph-plus text-xs"></i>
+                                    <span class="hidden sm:inline">Paso</span>
+                                </button>
+                            </div>
+
+                            <!-- Lista temporal de pasos antes de crear la tarea -->
+                            <ul id="draftStepsList" class="space-y-1.5 max-h-28 overflow-y-auto hidden">
+                                <!-- Renderizado dinámico -->
+                            </ul>
+                        </div>
+
+                        <!-- Etiqueta/Prioridad + Fecha/Hora + Botón Añadir -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <!-- Selector dinámico de Etiqueta o Prioridad -->
+                            <div class="sm:col-span-4">
+                                <select 
+                                    id="taskTag" 
+                                    class="w-full px-3 py-2.5 bg-[#0f1626] focus:bg-[#162036] border border-white/10 focus:border-white/30 rounded-xl text-sm text-slate-200 outline-none cursor-pointer"
+                                >
+                                    <!-- Opciones cargadas dinámicamente según categoría -->
+                                </select>
+                            </div>
+
+                            <!-- Fecha / Hora opcional -->
+                            <div class="sm:col-span-5">
+                                <input 
+                                    type="datetime-local" 
+                                    id="taskDate" 
+                                    title="Fecha y hora límite opcional"
+                                    class="w-full px-3 py-2 bg-[#0f1626] focus:bg-[#162036] border border-white/10 focus:border-white/30 rounded-xl text-sm text-slate-300 outline-none"
+                                >
+                            </div>
+
+                            <!-- Botón Submit con color personalizable -->
+                            <div class="sm:col-span-3">
+                                <button 
+                                    type="submit" 
+                                    id="submitTaskBtn"
+                                    class="w-full h-full py-2.5 px-4 btn-dynamic font-semibold text-sm rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                                >
+                                    <i class="ph-bold ph-plus"></i>
+                                    <span>Añadir</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Filtros Globales y Limpieza -->
+        <section class="flex flex-wrap items-center justify-between gap-3 surface-card px-4 py-3 rounded-2xl">
+            <div class="flex items-center gap-1.5" role="group" aria-label="Filtros de estado">
+                <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+                    Todas (<span id="countAll">0</span>)
+                </button>
+                <button data-filter="pending" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-100 hover:bg-white/[0.06] cursor-pointer">
+                    Pendientes (<span id="countPending">0</span>)
+                </button>
+                <button data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-100 hover:bg-white/[0.06] cursor-pointer">
+                    Completadas (<span id="countCompleted">0</span>)
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button 
+                    id="clearCompletedBtn" 
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                >
+                    <i class="ph-bold ph-broom"></i>
+                    <span>Limpiar completadas</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Columnas Principales: Obligaciones vs Ocio -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            
+            <!-- COLUMNA 1: OBLIGACIONES -->
+            <div class="surface-card duty-card-top rounded-2xl overflow-hidden flex flex-col">
+                <div class="p-4 sm:p-5 border-b border-white/[0.07] flex items-center justify-between" style="background: linear-gradient(90deg, var(--duty-soft), transparent);">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center border" style="background-color: var(--duty-soft); border-color: var(--duty-border); color: var(--duty-accent);">
+                            <i class="ph-duotone ph-briefcase text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-50 text-base">Obligaciones</h3>
+                            <p class="text-xs text-slate-400">Trabajo, estudios, recados y deberes</p>
+                        </div>
+                    </div>
+                    <span id="dutyColumnCounter" class="px-2.5 py-1 rounded-lg font-bold text-xs border" style="background-color: var(--duty-soft); border-color: var(--duty-border); color: var(--duty-accent);">
+                        0 pendientes
+                    </span>
+                </div>
+
+                <!-- Lista de Obligaciones -->
+                <div id="dutyList" class="p-4 space-y-3 min-h-[260px]">
+                    <!-- Renderizado dinámico JS -->
+                </div>
+            </div>
+
+            <!-- COLUMNA 2: OCIO -->
+            <div class="surface-card leisure-card-top rounded-2xl overflow-hidden flex flex-col">
+                <div class="p-4 sm:p-5 border-b border-white/[0.07] flex items-center justify-between" style="background: linear-gradient(90deg, var(--leisure-soft), transparent);">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center border" style="background-color: var(--leisure-soft); border-color: var(--leisure-border); color: var(--leisure-accent);">
+                            <i class="ph-duotone ph-sun-horizon text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-50 text-base">Ocio y Bienestar</h3>
+                            <p class="text-xs text-slate-400">Hobbies, descanso, deporte y tiempo libre</p>
+                        </div>
+                    </div>
+                    <span id="leisureColumnCounter" class="px-2.5 py-1 rounded-lg font-bold text-xs border" style="background-color: var(--leisure-soft); border-color: var(--leisure-border); color: var(--leisure-accent);">
+                        0 pendientes
+                    </span>
+                </div>
+
+                <!-- Lista de Ocio -->
+                <div id="leisureList" class="p-4 space-y-3 min-h-[260px]">
+                    <!-- Renderizado dinámico JS -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Modal de Edición de Tarea -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="surface-card rounded-2xl max-w-lg w-full p-6 task-enter max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-50 flex items-center gap-2">
+                    <i class="ph-duotone ph-pencil-simple" style="color: var(--btn-primary);"></i>
+                    Editar Actividad
+                </h3>
+                <button id="closeEditModal" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <form id="editForm" class="space-y-4">
+                <input type="hidden" id="editTaskId">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Categoría</label>
+                    <select id="editTaskCategory" class="w-full px-3 py-2 bg-[#0f1626] border border-white/10 rounded-xl text-sm text-slate-100 outline-none focus:border-white/30">
+                        <option value="duty">Obligación</option>
+                        <option value="leisure">Ocio</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Título</label>
+                    <input type="text" id="editTaskTitle" required class="w-full px-3 py-2 bg-[#0f1626] border border-white/10 rounded-xl text-sm text-slate-100 outline-none focus:border-white/30">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Etiqueta / Prioridad</label>
+                        <select id="editTaskTag" class="w-full px-3 py-2 bg-[#0f1626] border border-white/10 rounded-xl text-sm text-slate-100 outline-none focus:border-white/30">
+                            <!-- Rellenado dinámico -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Fecha límite</label>
+                        <input type="datetime-local" id="editTaskDate" class="w-full px-3 py-2 bg-[#0f1626] border border-white/10 rounded-xl text-sm text-slate-200 outline-none focus:border-white/30">
+                    </div>
+                </div>
+
+                <!-- Gestión de Pasos / Subtareas dentro del Modal de Edición -->
+                <div class="surface-subcard rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                            <i class="ph-bold ph-list-checks text-sm" style="color: var(--btn-primary);"></i>
+                            Pasos / Subtareas
+                        </label>
+                        <span id="editStepsCounter" class="text-[11px] font-semibold text-slate-400">0 pasos</span>
+                    </div>
+
+                    <!-- Añadir nuevo paso en edición -->
+                    <div class="flex items-center gap-2">
+                        <input 
+                            type="text" 
+                            id="editNewStepInput" 
+                            placeholder="Añadir nuevo paso..." 
+                            class="flex-1 px-3 py-1.5 bg-[#0b0f19] border border-white/10 focus:border-white/30 rounded-lg text-xs text-slate-100 placeholder:text-slate-500 outline-none"
+                        >
+                        <button 
+                            type="button" 
+                            id="editAddStepBtn"
+                            class="px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                            <i class="ph-bold ph-plus text-xs"></i>
+                            <span>Añadir</span>
+                        </button>
+                    </div>
+
+                    <!-- Lista editable y reordenable de pasos -->
+                    <ul id="editStepsList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Renderizado dinámico -->
+                    </ul>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="cancelEditBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-slate-100 hover:bg-white/[0.06] transition-all">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold btn-dynamic">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast de Notificaciones -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        /**
+         * Tareas iniciales de ejemplo (incluyendo subtareas demostrativas)
+         */
+        const DEFAULT_TASKS = [
+            {
+                id: 'demo-1',
+                category: 'duty',
+                title: 'Revisar correos pendientes y planificar objetivos de la semana',
+                tag: 'Alta',
+                dueDate: '',
+                completed: false,
+                collapsed: false,
+                subtasks: [
+                    { id: 'st-101', title: 'Responder mensajes urgentes de clientes', completed: true },
+                    { id: 'st-102', title: 'Definir las 3 prioridades clave del martes', completed: true },
+                    { id: 'st-103', title: 'Bloquear huecos de concentración en el calendario', completed: false }
+                ],
+                createdAt: Date.now() - 3600000
+            },
+            {
+                id: 'demo-2',
+                category: 'duty',
+                title: 'Hacer la compra semanal de productos frescos',
+                tag: 'Recado',
+                dueDate: '',
+                completed: true,
+                collapsed: false,
+                subtasks: [],
+                createdAt: Date.now() - 7200000
+            },
+            {
+                id: 'demo-3',
+                category: 'leisure',
+                title: 'Preparar tarde de senderismo y desconexión digital',
+                tag: 'Deporte',
+                dueDate: '',
+                completed: false,
+                collapsed: false,
+                subtasks: [
+                    { id: 'st-201', title: 'Preparar mochila con agua y fruta', completed: true },
+                    { id: 'st-202', title: 'Elegir ruta de 6 km por la montaña', completed: false }
+                ],
+                createdAt: Date.now() - 5000000
+            },
+            {
+                id: 'demo-4',
+                category: 'leisure',
+                title: 'Leer dos capítulos de mi libro actual antes de dormir',
+                tag: 'Lectura',
+                dueDate: '',
+                completed: false,
+                collapsed: false,
+                subtasks: [],
+                createdAt: Date.now() - 1800000
+            }
+        ];
+
+        // Estado global de tareas, subtareas temporales y filtros
+        const STORAGE_KEY = 'equilibra_tasks_v1';
+        let tasks = [];
+        let draftSubtasks = [];
+        let editingSubtasks = [];
+        let openInlineStepTaskId = null;
+        let selectedFormCategory = 'duty';
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // Referencias DOM
+        const taskForm = document.getElementById('taskForm');
+        const taskTitleInput = document.getElementById('taskTitle');
+        const taskTagSelect = document.getElementById('taskTag');
+        const taskDateInput = document.getElementById('taskDate');
+        const catBtnDuty = document.getElementById('catBtnDuty');
+        const catBtnLeisure = document.getElementById('catBtnLeisure');
+
+        // Subtareas en formulario de creación
+        const draftStepInput = document.getElementById('draftStepInput');
+        const addDraftStepBtn = document.getElementById('addDraftStepBtn');
+        const draftStepsList = document.getElementById('draftStepsList');
+        const draftStepsCounter = document.getElementById('draftStepsCounter');
+
+        const dutyListEl = document.getElementById('dutyList');
+        const leisureListEl = document.getElementById('leisureList');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const importInput = document.getElementById('importInput');
+
+        // Personalización de colores DOM
+        const toggleThemePanelBtn = document.getElementById('toggleThemePanelBtn');
+        const themeCustomizerPanel = document.getElementById('themeCustomizerPanel');
+        const customBtnColorInput = document.getElementById('customBtnColor');
+        const customDutyColorInput = document.getElementById('customDutyColor');
+        const customLeisureColorInput = document.getElementById('customLeisureColor');
+        const resetColorsBtn = document.getElementById('resetColorsBtn');
+
+        // Modal de edición
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editForm');
+        const editTaskId = document.getElementById('editTaskId');
+        const editTaskCategory = document.getElementById('editTaskCategory');
+        const editTaskTitle = document.getElementById('editTaskTitle');
+        const editTaskTag = document.getElementById('editTaskTag');
+        const editTaskDate = document.getElementById('editTaskDate');
+        const editNewStepInput = document.getElementById('editNewStepInput');
+        const editAddStepBtn = document.getElementById('editAddStepBtn');
+        const editStepsList = document.getElementById('editStepsList');
+        const editStepsCounter = document.getElementById('editStepsCounter');
+
+        // Constantes de etiquetas, colores y almacenamiento
+        const THEME_STORAGE_KEY = 'equilibra_theme_v1';
+        const DEFAULT_THEME = {
+            btnPrimary: '#6366f1',
+            dutyAccent: '#6366f1',
+            leisureAccent: '#10b981'
+        };
+
+        const COLOR_SWATCHES = [
+            { name: 'Índigo', hex: '#6366f1' },
+            { name: 'Esmeralda', hex: '#10b981' },
+            { name: 'Cian', hex: '#06b6d4' },
+            { name: 'Violeta', hex: '#8b5cf6' },
+            { name: 'Rosa', hex: '#ec4899' },
+            { name: 'Ámbar', hex: '#f59e0b' },
+            { name: 'Coral', hex: '#f43f5e' }
+        ];
+
+        const TAG_OPTIONS = {
+            duty: [
+                { value: 'Alta', label: 'Prioridad Alta', badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+                { value: 'Media', label: 'Prioridad Media', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+                { value: 'Baja', label: 'Prioridad Baja', badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+                { value: 'Trabajo', label: 'Trabajo / Estudio', badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' },
+                { value: 'Recado', label: 'Recado / Hogar', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' }
+            ],
+            leisure: [
+                { value: 'Descanso', label: 'Descanso / Relax', badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
+                { value: 'Deporte', label: 'Deporte / Salud', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+                { value: 'Lectura', label: 'Lectura / Cultura', badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+                { value: 'Social', label: 'Social / Amigos', badgeClass: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30' },
+                { value: 'Hobby', label: 'Hobby / Juego', badgeClass: 'bg-lime-500/15 text-lime-300 border-lime-500/30' }
+            ]
+        };
+
+        let currentTheme = { ...DEFAULT_THEME };
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            const bigint = parseInt(clean, 16);
+            return {
+                r: (bigint >> 16) & 255,
+                g: (bigint >> 8) & 255,
+                b: bigint & 255
+            };
+        }
+
+        function shadeHex(hex, percent) {
+            const { r, g, b } = hexToRgb(hex);
+            const t = percent < 0 ? 0 : 255;
+            const p = Math.abs(percent);
+            const nr = Math.round((t - r) * p) + r;
+            const ng = Math.round((t - g) * p) + g;
+            const nb = Math.round((t - b) * p) + b;
+            return `#${(0x1000000 + nr * 0x10000 + ng * 0x100 + nb).toString(16).slice(1)}`;
+        }
+
+        function getContrastText(hex) {
+            const { r, g, b } = hexToRgb(hex);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminance > 0.65 ? '#0b0f19' : '#ffffff';
+        }
+
+        /**
+         * Normaliza una tarea asegurando compatibilidad con datos antiguos sin subtareas
+         */
+        function normalizeTask(item, forceExpand = false) {
+            const rawSteps = Array.isArray(item.subtasks)
+                ? item.subtasks
+                : (Array.isArray(item.steps) ? item.steps : []);
+
+            const cleanSubtasks = rawSteps
+                .filter(st => st && typeof (st.title ?? st.text ?? st.name) === 'string')
+                .map((st, idx) => {
+                    const stepTitle = String(st.title ?? st.text ?? st.name).trim();
+                    return {
+                        id: st.id || `st-${Date.now()}-${idx}-${Math.random().toString(36).substring(2, 6)}`,
+                        title: stepTitle,
+                        completed: Boolean(st.completed)
+                    };
+                })
+                .filter(st => st.title !== '');
+
+            return {
+                id: item.id || 'task-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+                category: item.category === 'leisure' ? 'leisure' : 'duty',
+                title: String(item.title || '').trim(),
+                tag: item.tag || TAG_OPTIONS[item.category === 'leisure' ? 'leisure' : 'duty'][0].value,
+                dueDate: item.dueDate || '',
+                completed: Boolean(item.completed),
+                collapsed: forceExpand ? false : Boolean(item.collapsed),
+                subtasks: cleanSubtasks,
+                createdAt: item.createdAt || Date.now()
+            };
+        }
+
+        /**
+         * Inicialización segura de datos desde localStorage
+         */
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw === null) {
+                    tasks = DEFAULT_TASKS.map(normalizeTask);
+                    saveTasks();
+                } else {
+                    const parsed = JSON.parse(raw);
+                    tasks = Array.isArray(parsed) ? parsed.map(normalizeTask) : DEFAULT_TASKS.map(normalizeTask);
+                }
+            } catch (error) {
+                console.error('Error cargando tareas de localStorage:', error);
+                tasks = DEFAULT_TASKS.map(normalizeTask);
+            }
+        }
+
+        function loadThemeColors() {
+            try {
+                const saved = localStorage.getItem(THEME_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    applyThemeColors({
+                        btnPrimary: parsed.btnPrimary || DEFAULT_THEME.btnPrimary,
+                        dutyAccent: parsed.dutyAccent || DEFAULT_THEME.dutyAccent,
+                        leisureAccent: parsed.leisureAccent || DEFAULT_THEME.leisureAccent
+                    }, false);
+                    return;
+                }
+            } catch (e) {
+                console.error('Error cargando tema:', e);
+            }
+            applyThemeColors(DEFAULT_THEME, false);
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch (error) {
+                console.error('Error guardando tareas en localStorage:', error);
+            }
+        }
+
+        function applyThemeColors(partialTheme, persist = true) {
+            currentTheme = { ...currentTheme, ...partialTheme };
+            const root = document.documentElement;
+
+            const btnRgb = hexToRgb(currentTheme.btnPrimary);
+            root.style.setProperty('--btn-primary', currentTheme.btnPrimary);
+            root.style.setProperty('--btn-hover', shadeHex(currentTheme.btnPrimary, -0.14));
+            root.style.setProperty('--btn-glow', `rgba(${btnRgb.r}, ${btnRgb.g}, ${btnRgb.b}, 0.38)`);
+            root.style.setProperty('--btn-contrast', getContrastText(currentTheme.btnPrimary));
+
+            const dutyRgb = hexToRgb(currentTheme.dutyAccent);
+            root.style.setProperty('--duty-accent', currentTheme.dutyAccent);
+            root.style.setProperty('--duty-soft', `rgba(${dutyRgb.r}, ${dutyRgb.g}, ${dutyRgb.b}, 0.14)`);
+            root.style.setProperty('--duty-border', `rgba(${dutyRgb.r}, ${dutyRgb.g}, ${dutyRgb.b}, 0.35)`);
+
+            const leisureRgb = hexToRgb(currentTheme.leisureAccent);
+            root.style.setProperty('--leisure-accent', currentTheme.leisureAccent);
+            root.style.setProperty('--leisure-soft', `rgba(${leisureRgb.r}, ${leisureRgb.g}, ${leisureRgb.b}, 0.14)`);
+            root.style.setProperty('--leisure-border', `rgba(${leisureRgb.r}, ${leisureRgb.g}, ${leisureRgb.b}, 0.35)`);
+
+            if (customBtnColorInput) customBtnColorInput.value = currentTheme.btnPrimary;
+            if (customDutyColorInput) customDutyColorInput.value = currentTheme.dutyAccent;
+            if (customLeisureColorInput) customLeisureColorInput.value = currentTheme.leisureAccent;
+
+            updateSwatchRings();
+            setFormCategory(selectedFormCategory);
+
+            if (persist) {
+                try {
+                    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(currentTheme));
+                } catch (e) {
+                    console.error('Error guardando tema:', e);
+                }
+            }
+        }
+
+        function updateSwatchRings() {
+            document.querySelectorAll('[data-swatch-type]').forEach(btn => {
+                const type = btn.dataset.swatchType;
+                const hex = btn.dataset.swatchHex.toLowerCase();
+                const activeHex = (
+                    type === 'btn' ? currentTheme.btnPrimary :
+                    type === 'duty' ? currentTheme.dutyAccent :
+                    currentTheme.leisureAccent
+                ).toLowerCase();
+
+                if (hex === activeHex) {
+                    btn.classList.add('ring-2', 'ring-white', 'scale-110');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-white', 'scale-110');
+                }
+            });
+        }
+
+        function initColorSwatches() {
+            const containers = [
+                { el: document.getElementById('btnSwatches'), type: 'btn', key: 'btnPrimary' },
+                { el: document.getElementById('dutySwatches'), type: 'duty', key: 'dutyAccent' },
+                { el: document.getElementById('leisureSwatches'), type: 'leisure', key: 'leisureAccent' }
+            ];
+
+            containers.forEach(({ el, type, key }) => {
+                if (!el) return;
+                const labelEl = el.querySelector('label');
+                COLOR_SWATCHES.forEach(swatch => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.swatchType = type;
+                    btn.dataset.swatchHex = swatch.hex;
+                    btn.title = swatch.name;
+                    btn.className = 'w-6 h-6 rounded-full border border-white/25 transition-all cursor-pointer hover:scale-110';
+                    btn.style.backgroundColor = swatch.hex;
+                    btn.addEventListener('click', () => {
+                        applyThemeColors({ [key]: swatch.hex });
+                        if (type !== 'btn') renderTasks();
+                    });
+                    el.insertBefore(btn, labelEl);
+                });
+            });
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function populateTagSelect(selectEl, category, selectedValue = null) {
+            const options = TAG_OPTIONS[category] || TAG_OPTIONS.duty;
+            selectEl.innerHTML = options.map(opt =>
+                `<option value="${opt.value}" ${opt.value === selectedValue ? 'selected' : ''}>${opt.label}</option>`
+            ).join('');
+        }
+
+        function getTagMetadata(category, tagValue) {
+            const list = TAG_OPTIONS[category] || TAG_OPTIONS.duty;
+            return list.find(t => t.value === tagValue) || {
+                label: tagValue,
+                badgeClass: 'bg-white/10 text-slate-300 border-white/15'
+            };
+        }
+
+        function formatDueDate(dueDateStr, isCompleted) {
+            if (!dueDateStr) return null;
+            const date = new Date(dueDateStr);
+            if (isNaN(date.getTime())) return null;
+
+            const now = new Date();
+            const isOverdue = !isCompleted && date < now;
+            const formatted = date.toLocaleString('es-ES', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            return { text: formatted, isOverdue };
+        }
+
+        function setFormCategory(category) {
+            selectedFormCategory = category;
+            const previousTag = taskTagSelect.value;
+            populateTagSelect(taskTagSelect, category, previousTag);
+
+            if (category === 'duty') {
+                catBtnDuty.style.backgroundColor = 'var(--duty-soft)';
+                catBtnDuty.style.borderColor = 'var(--duty-border)';
+                catBtnDuty.style.color = '#ffffff';
+
+                catBtnLeisure.style.backgroundColor = '#0f1626';
+                catBtnLeisure.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                catBtnLeisure.style.color = '#94a3b8';
+            } else {
+                catBtnLeisure.style.backgroundColor = 'var(--leisure-soft)';
+                catBtnLeisure.style.borderColor = 'var(--leisure-border)';
+                catBtnLeisure.style.color = '#ffffff';
+
+                catBtnDuty.style.backgroundColor = '#0f1626';
+                catBtnDuty.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                catBtnDuty.style.color = '#94a3b8';
+            }
+        }
+
+        function updateBalanceDashboard() {
+            const dutyTasks = tasks.filter(t => t.category === 'duty');
+            const leisureTasks = tasks.filter(t => t.category === 'leisure');
+
+            const dutyDone = dutyTasks.filter(t => t.completed).length;
+            const leisureDone = leisureTasks.filter(t => t.completed).length;
+
+            const dutyRate = dutyTasks.length > 0 ? Math.round((dutyDone / dutyTasks.length) * 100) : 0;
+            const leisureRate = leisureTasks.length > 0 ? Math.round((leisureDone / leisureTasks.length) * 100) : 0;
+
+            document.getElementById('dutyStatsText').textContent = `${dutyDone}/${dutyTasks.length} (${dutyRate}%)`;
+            document.getElementById('leisureStatsText').textContent = `${leisureDone}/${leisureTasks.length} (${leisureRate}%)`;
+
+            document.getElementById('dutyRateBadge').textContent = `${dutyRate}%`;
+            document.getElementById('leisureRateBadge').textContent = `${leisureRate}%`;
+            document.getElementById('dutyIndividualBar').style.width = `${dutyRate}%`;
+            document.getElementById('leisureIndividualBar').style.width = `${leisureRate}%`;
+
+            const totalDone = dutyDone + leisureDone;
+            const dutyShare = totalDone > 0 ? Math.round((dutyDone / totalDone) * 100) : 50;
+            const leisureShare = totalDone > 0 ? 100 - dutyShare : 50;
+
+            document.getElementById('dutyProgressBar').style.width = `${dutyShare}%`;
+            document.getElementById('leisureProgressBar').style.width = `${leisureShare}%`;
+
+            const badge = document.getElementById('balanceBadge');
+            const message = document.getElementById('balanceMessage');
+
+            if (tasks.length === 0) {
+                badge.textContent = 'Sin tareas';
+                message.textContent = 'Añade tus primeras obligaciones y planes de ocio para empezar a medir tu equilibrio.';
+            } else if (totalDone === 0) {
+                badge.textContent = 'En marcha';
+                message.textContent = 'Tienes actividades planificadas. Completa un deber o regálate un momento de descanso.';
+            } else if (Math.abs(dutyRate - leisureRate) <= 20) {
+                badge.textContent = 'Equilibrio óptimo';
+                message.textContent = '¡Excelente armonía! Estás cumpliendo con tus responsabilidades y cuidando tu bienestar.';
+            } else if (dutyRate > leisureRate + 20) {
+                badge.textContent = 'Mucho trabajo';
+                message.textContent = 'Vas muy bien con tus obligaciones, pero recuerda reservar tiempo para desconectar y disfrutar.';
+            } else {
+                badge.textContent = 'Modo relax';
+                message.textContent = 'Estás disfrutando mucho de tu tiempo libre. No olvides avanzar en tus obligaciones pendientes.';
+            }
+        }
+
+        function closeModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+        }
+
+        function showToast(text, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const iconClass = type === 'success'
+                ? 'ph-check-circle text-emerald-400'
+                : type === 'error'
+                    ? 'ph-warning-circle text-rose-400'
+                    : 'ph-info text-indigo-400';
+
+            const toast = document.createElement('div');
+            toast.className = 'surface-card px-4 py-2.5 rounded-xl text-xs font-medium text-slate-100 flex items-center gap-2 shadow-xl task-enter pointer-events-auto';
+            toast.innerHTML = `<i class="ph-fill ${iconClass} text-base"></i><span>${escapeHTML(text)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
+        }
+
+        /**
+         * Renderiza la lista temporal de pasos en el formulario de creación
+         */
+        function renderDraftSubtasks() {
+            if (draftSubtasks.length === 0) {
+                draftStepsList.classList.add('hidden');
+                draftStepsCounter.classList.add('hidden');
+                draftStepsList.innerHTML = '';
+                return;
+            }
+
+            draftStepsList.classList.remove('hidden');
+            draftStepsCounter.classList.remove('hidden');
+            draftStepsCounter.textContent = `${draftSubtasks.length} paso${draftSubtasks.length === 1 ? '' : 's'}`;
+
+            draftStepsList.innerHTML = draftSubtasks.map((step, index) => `
+                <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#0b0f19]/90 border border-white/[0.06] text-xs text-slate-200 task-enter">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-400 shrink-0">${index + 1}</span>
+                        <span class="truncate">${escapeHTML(step.title)}</span>
+                    </div>
+                    <button 
+                        type="button" 
+                        onclick="removeDraftStep('${step.id}')"
+                        class="text-slate-400 hover:text-rose-400 p-0.5 rounded transition-colors cursor-pointer shrink-0"
+                        title="Quitar paso"
+                    >
+                        <i class="ph-bold ph-x text-xs"></i>
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        function addDraftStep() {
+            const text = draftStepInput.value.trim();
+            if (!text) return;
+
+            draftSubtasks.push({
+                id: 'draft-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5),
+                title: text,
+                completed: false
+            });
+            draftStepInput.value = '';
+            renderDraftSubtasks();
+            draftStepInput.focus();
+        }
+
+        window.removeDraftStep = function(id) {
+            draftSubtasks = draftSubtasks.filter(s => s.id !== id);
+            renderDraftSubtasks();
+        };
+
+        /**
+         * Renderiza una tarjeta de tarea individual en modo oscuro con subtareas interactivas
+         */
+        function createTaskCardHTML(task) {
+            const isDuty = task.category === 'duty';
+            const tagMeta = getTagMetadata(task.category, task.tag);
+            const dateInfo = formatDueDate(task.dueDate, task.completed);
+
+            const accentVar = isDuty ? 'var(--duty-accent)' : 'var(--leisure-accent)';
+            const cardStyle = task.completed 
+                ? 'background-color: rgba(15, 22, 38, 0.55); border-color: rgba(255, 255, 255, 0.04); opacity: 0.72;' 
+                : 'background-color: #0f1626; border-color: rgba(255, 255, 255, 0.08);';
+
+            const moveTooltip = isDuty ? 'Mover a Ocio' : 'Mover a Obligaciones';
+            const moveIcon = isDuty ? 'ph-sun-horizon' : 'ph-briefcase';
+            const moveColor = isDuty ? 'var(--leisure-accent)' : 'var(--duty-accent)';
+
+            const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+            const totalSteps = subtasks.length;
+            const completedSteps = subtasks.filter(s => s.completed).length;
+            const stepsPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+            const isInlineOpen = openInlineStepTaskId === task.id;
+
+            const subtasksSectionHTML = (totalSteps > 0 || isInlineOpen) ? `
+                <div class="mt-3 pt-2.5 border-t border-white/[0.06] space-y-2">
+                    ${totalSteps > 0 ? `
+                        <!-- Indicador de progreso y botón colapsar/expandir -->
+                        <div class="flex items-center justify-between gap-2">
+                            <button 
+                                type="button"
+                                onclick="toggleTaskCollapse('${task.id}')"
+                                class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+                                title="${task.collapsed ? 'Mostrar pasos' : 'Ocultar pasos'}"
+                            >
+                                <i class="ph-bold ${task.collapsed ? 'ph-caret-right' : 'ph-caret-down'} text-xs text-slate-400"></i>
+                                <i class="ph-bold ph-list-checks text-xs" style="color: ${accentVar};"></i>
+                                <span>${completedSteps}/${totalSteps} pasos</span>
+                                <span class="text-slate-500">(${stepsPercent}%)</span>
+                            </button>
+
+                            <div class="flex items-center gap-2 flex-1 max-w-[130px]">
+                                <div class="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-300" style="width: ${stepsPercent}%; background-color: ${accentVar};"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista desplegable de subtareas -->
+                        ${!task.collapsed ? `
+                            <ul class="space-y-1.5 pl-1 pt-0.5">
+                                ${subtasks.map(step => `
+                                    <li class="group/step flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-white/[0.025] hover:bg-white/[0.05] transition-colors">
+                                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                                            <button 
+                                                type="button"
+                                                onclick="toggleSubtask('${task.id}', '${step.id}')"
+                                                class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-all cursor-pointer"
+                                                style="${
+                                                    step.completed 
+                                                        ? `background-color: ${accentVar}; border-color: ${accentVar}; color: #ffffff;`
+                                                        : `border-color: rgba(255,255,255,0.28); background-color: transparent;`
+                                                }"
+                                                aria-label="${step.completed ? 'Desmarcar paso' : 'Completar paso'}"
+                                            >
+                                                ${step.completed ? '<i class="ph-bold ph-check text-[10px]"></i>' : ''}
+                                            </button>
+                                            <span 
+                                                onclick="toggleSubtask('${task.id}', '${step.id}')"
+                                                class="text-xs leading-snug break-words cursor-pointer select-none ${
+                                                    step.completed ? 'line-through text-slate-500' : 'text-slate-200'
+                                                }"
+                                            >
+                                                ${escapeHTML(step.title)}
+                                            </span>
+                                        </div>
+                                        <button 
+                                            type="button"
+                                            onclick="deleteSubtask('${task.id}', '${step.id}')"
+                                            class="opacity-70 sm:opacity-0 sm:group-hover/step:opacity-100 text-slate-500 hover:text-rose-400 p-0.5 rounded transition-all cursor-pointer shrink-0"
+                                            title="Eliminar paso"
+                                        >
+                                            <i class="ph-bold ph-x text-xs"></i>
+                                        </button>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        ` : ''}
+                    ` : ''}
+
+                    <!-- Input rápido inline para añadir paso dentro de la tarjeta -->
+                    ${isInlineOpen ? `
+                        <form onsubmit="submitInlineSubtask(event, '${task.id}')" class="flex items-center gap-1.5 pt-1">
+                            <input 
+                                type="text" 
+                                id="inline-step-input-${task.id}"
+                                placeholder="Nuevo paso..." 
+                                class="flex-1 px-2.5 py-1 bg-[#0b0f19] border border-white/15 focus:border-white/35 rounded-lg text-xs text-slate-100 placeholder:text-slate-500 outline-none"
+                            >
+                            <button 
+                                type="submit"
+                                class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-dynamic cursor-pointer shrink-0"
+                            >
+                                Añadir
+                            </button>
+                            <button 
+                                type="button"
+                                onclick="toggleInlineStepInput('${task.id}')"
+                                class="p-1 text-slate-400 hover:text-slate-200 cursor-pointer"
+                                title="Cerrar"
+                            >
+                                <i class="ph-bold ph-x text-xs"></i>
+                            </button>
+                        </form>
+                    ` : ''}
+                </div>
+            ` : '';
+
+            return `
+                <div class="group p-3.5 rounded-xl border transition-all duration-200 flex items-start gap-3 task-enter hover:border-white/20" style="${cardStyle}" data-id="${task.id}">
+                    <!-- Checkbox de completado principal -->
+                    <button 
+                        onclick="toggleTask('${task.id}')"
+                        class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+                        style="${
+                            task.completed 
+                                ? `background-color: ${accentVar}; border-color: ${accentVar}; color: #ffffff;`
+                                : `border-color: ${accentVar}; background-color: transparent;`
+                        }"
+                        aria-label="${task.completed ? 'Marcar como pendiente' : 'Marcar como completada'}"
+                    >
+                        ${task.completed ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
+                    </button>
+
+                    <!-- Contenido de la tarea -->
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium leading-snug break-words transition-all ${
+                            task.completed ? 'line-through text-slate-500' : 'text-slate-100'
+                        }">
+                            ${escapeHTML(task.title)}
+                        </p>
+
+                        <!-- Metadatos: Etiqueta + Fecha + Botón rápido "+ Paso" -->
+                        <div class="flex flex-wrap items-center gap-2 mt-2">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${tagMeta.badgeClass}">
+                                ${escapeHTML(tagMeta.label)}
+                            </span>
+
+                            ${dateInfo ? `
+                                <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                                    dateInfo.isOverdue 
+                                        ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' 
+                                        : 'bg-white/[0.06] text-slate-400'
+                                }">
+                                    <i class="ph ph-clock"></i>
+                                    ${dateInfo.text}
+                                </span>
+                            ` : ''}
+
+                            <button 
+                                type="button"
+                                onclick="toggleInlineStepInput('${task.id}')"
+                                class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.1] text-slate-400 hover:text-slate-200 border border-white/[0.06] transition-colors cursor-pointer"
+                                title="Añadir un paso rápido a esta tarea"
+                            >
+                                <i class="ph-bold ph-plus text-[10px]"></i>
+                                <span>Paso</span>
+                            </button>
+                        </div>
+
+                        <!-- Bloque de Subtareas / Pasos -->
+                        ${subtasksSectionHTML}
+                    </div>
+
+                    <!-- Acciones Rápidas -->
+                    <div class="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                        <button 
+                            onclick="switchCategory('${task.id}')" 
+                            title="${moveTooltip}"
+                            class="p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                            style="color: ${moveColor};"
+                        >
+                            <i class="ph-bold ${moveIcon} text-sm"></i>
+                        </button>
+                        <button 
+                            onclick="openEditModal('${task.id}')" 
+                            title="Editar tarea y pasos"
+                            class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                        >
+                            <i class="ph-bold ph-pencil-simple text-sm"></i>
+                        </button>
+                        <button 
+                            onclick="deleteTask('${task.id}')" 
+                            title="Eliminar tarea"
+                            class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+                        >
+                            <i class="ph-bold ph-trash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renderiza ambas columnas aplicando filtros y búsqueda
+         */
+        function renderTasks() {
+            const query = searchQuery.trim().toLowerCase();
+
+            const totalAll = tasks.length;
+            const totalCompleted = tasks.filter(t => t.completed).length;
+            const totalPending = totalAll - totalCompleted;
+
+            document.getElementById('countAll').textContent = totalAll;
+            document.getElementById('countPending').textContent = totalPending;
+            document.getElementById('countCompleted').textContent = totalCompleted;
+            clearCompletedBtn.disabled = totalCompleted === 0;
+
+            const filtered = tasks.filter(task => {
+                if (currentFilter === 'pending' && task.completed) return false;
+                if (currentFilter === 'completed' && !task.completed) return false;
+                if (query) {
+                    const matchTitle = task.title.toLowerCase().includes(query);
+                    const matchTag = task.tag.toLowerCase().includes(query);
+                    const matchSubtask = Array.isArray(task.subtasks) && task.subtasks.some(st => st.title.toLowerCase().includes(query));
+                    if (!matchTitle && !matchTag && !matchSubtask) return false;
+                }
+                return true;
+            });
+
+            const sortFn = (a, b) => {
+                if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                return b.createdAt - a.createdAt;
+            };
+
+            const dutyFiltered = filtered.filter(t => t.category === 'duty').sort(sortFn);
+            const leisureFiltered = filtered.filter(t => t.category === 'leisure').sort(sortFn);
+
+            const dutyPendingCount = tasks.filter(t => t.category === 'duty' && !t.completed).length;
+            const leisurePendingCount = tasks.filter(t => t.category === 'leisure' && !t.completed).length;
+            document.getElementById('dutyColumnCounter').textContent = `${dutyPendingCount} pendiente${dutyPendingCount === 1 ? '' : 's'}`;
+            document.getElementById('leisureColumnCounter').textContent = `${leisurePendingCount} pendiente${leisurePendingCount === 1 ? '' : 's'}`;
+
+            if (dutyFiltered.length === 0) {
+                dutyListEl.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-white/10 rounded-xl bg-[#0f1626]/40">
+                        <i class="ph-duotone ph-check-circle text-3xl mb-2" style="color: var(--duty-accent);"></i>
+                        <p class="text-sm font-medium text-slate-300">No hay obligaciones que mostrar</p>
+                        <p class="text-xs text-slate-500 mt-0.5">¡Todo despejado por aquí o prueba otro filtro!</p>
+                    </div>
+                `;
+            } else {
+                dutyListEl.innerHTML = dutyFiltered.map(createTaskCardHTML).join('');
+            }
+
+            if (leisureFiltered.length === 0) {
+                leisureListEl.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-white/10 rounded-xl bg-[#0f1626]/40">
+                        <i class="ph-duotone ph-coffee text-3xl mb-2" style="color: var(--leisure-accent);"></i>
+                        <p class="text-sm font-medium text-slate-300">No hay actividades de ocio aquí</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Añade algún hobby, lectura o momento de descanso.</p>
+                    </div>
+                `;
+            } else {
+                leisureListEl.innerHTML = leisureFiltered.map(createTaskCardHTML).join('');
+            }
+
+            updateBalanceDashboard();
+        }
+
+        /**
+         * Operaciones CRUD sobre tareas y subtareas
+         */
+        function addTask(category, title, tag, dueDate, subtasks = []) {
+            const newTask = {
+                id: 'task-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+                category,
+                title: title.trim(),
+                tag,
+                dueDate,
+                completed: false,
+                collapsed: false,
+                subtasks: subtasks.map((st, idx) => ({
+                    id: `st-${Date.now()}-${idx}-${Math.random().toString(36).substring(2, 5)}`,
+                    title: st.title.trim(),
+                    completed: false
+                })),
+                createdAt: Date.now()
+            };
+            tasks.unshift(newTask);
+            saveTasks();
+            renderTasks();
+            showToast(
+                category === 'duty' ? 'Obligación añadida a tu lista' : 'Plan de ocio añadido',
+                'success'
+            );
+        }
+
+        window.toggleSubtask = function(taskId, subtaskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subtasks)) return;
+            const step = task.subtasks.find(s => s.id === subtaskId);
+            if (!step) return;
+
+            step.completed = !step.completed;
+            saveTasks();
+            renderTasks();
+        };
+
+        window.deleteSubtask = function(taskId, subtaskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subtasks)) return;
+
+            task.subtasks = task.subtasks.filter(s => s.id !== subtaskId);
+            saveTasks();
+            renderTasks();
+            showToast('Paso eliminado', 'info');
+        };
+
+        window.toggleTaskCollapse = function(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.collapsed = !task.collapsed;
+            saveTasks();
+            renderTasks();
+        };
+
+        window.toggleInlineStepInput = function(taskId) {
+            openInlineStepTaskId = (openInlineStepTaskId === taskId) ? null : taskId;
+            const task = tasks.find(t => t.id === taskId);
+            if (task && openInlineStepTaskId === taskId) {
+                task.collapsed = false;
+            }
+            renderTasks();
+            if (openInlineStepTaskId === taskId) {
+                setTimeout(() => {
+                    const input = document.getElementById(`inline-step-input-${taskId}`);
+                    if (input) input.focus();
+                }, 20);
+            }
+        };
+
+        window.submitInlineSubtask = function(event, taskId) {
+            event.preventDefault();
+            const input = document.getElementById(`inline-step-input-${taskId}`);
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            if (!Array.isArray(task.subtasks)) task.subtasks = [];
+
+            task.subtasks.push({
+                id: 'st-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5),
+                title: text,
+                completed: false
+            });
+            task.collapsed = false;
+            saveTasks();
+            renderTasks();
+
+            setTimeout(() => {
+                const nextInput = document.getElementById(`inline-step-input-${taskId}`);
+                if (nextInput) nextInput.focus();
+            }, 20);
+        };
+
+        window.toggleTask = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            task.completed = !task.completed;
+            saveTasks();
+            renderTasks();
+            if (task.completed) {
+                showToast(
+                    task.category === 'duty' ? '¡Obligación completada! Buen trabajo.' : '¡Tiempo de ocio disfrutado!',
+                    'success'
+                );
+            }
+        };
+
+        window.switchCategory = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            task.category = task.category === 'duty' ? 'leisure' : 'duty';
+            task.tag = TAG_OPTIONS[task.category][0].value;
+            saveTasks();
+            renderTasks();
+            showToast(`Movida a ${task.category === 'duty' ? 'Obligaciones' : 'Ocio'}`, 'info');
+        };
+
+        window.deleteTask = function(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+            showToast('Actividad eliminada', 'info');
+        };
+
+        window.openEditModal = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            editTaskId.value = task.id;
+            editTaskCategory.value = task.category;
+            editTaskTitle.value = task.title;
+            populateTagSelect(editTaskTag, task.category, task.tag);
+            editTaskDate.value = task.dueDate || '';
+
+            editingSubtasks = Array.isArray(task.subtasks)
+                ? task.subtasks.map(s => ({ ...s }))
+                : [];
+            editNewStepInput.value = '';
+            renderEditSubtasks();
+
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+            editTaskTitle.focus();
+        };
+
+        /**
+         * Renderizado y gestión de subtareas dentro del modal de edición
+         */
+        function renderEditSubtasks() {
+            editStepsCounter.textContent = `${editingSubtasks.length} paso${editingSubtasks.length === 1 ? '' : 's'}`;
+
+            if (editingSubtasks.length === 0) {
+                editStepsList.innerHTML = `
+                    <li class="text-center py-3 text-xs text-slate-500 border border-dashed border-white/10 rounded-lg">
+                        Esta tarea aún no tiene pasos. Añade uno arriba.
+                    </li>
+                `;
+                return;
+            }
+
+            editStepsList.innerHTML = editingSubtasks.map((step, index) => `
+                <li class="flex items-center gap-2 p-2 rounded-lg bg-[#0b0f19] border border-white/[0.08]">
+                    <input 
+                        type="checkbox" 
+                        ${step.completed ? 'checked' : ''} 
+                        onchange="toggleEditSubtask(${index})"
+                        class="w-4 h-4 rounded accent-indigo-500 cursor-pointer shrink-0"
+                        title="Marcar paso como completado"
+                    >
+                    <input 
+                        type="text" 
+                        value="${escapeHTML(step.title)}"
+                        oninput="updateEditSubtaskTitle(${index}, this.value)"
+                        class="flex-1 bg-transparent text-xs text-slate-100 outline-none border-b border-transparent focus:border-white/25 py-0.5 ${step.completed ? 'line-through text-slate-500' : ''}"
+                    >
+                    <div class="flex items-center gap-0.5 shrink-0">
+                        <button 
+                            type="button" 
+                            onclick="moveEditSubtask(${index}, -1)"
+                            ${index === 0 ? 'disabled' : ''}
+                            class="p-1 text-slate-400 hover:text-white disabled:opacity-25 cursor-pointer"
+                            title="Subir paso"
+                        >
+                            <i class="ph-bold ph-arrow-up text-xs"></i>
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="moveEditSubtask(${index}, 1)"
+                            ${index === editingSubtasks.length - 1 ? 'disabled' : ''}
+                            class="p-1 text-slate-400 hover:text-white disabled:opacity-25 cursor-pointer"
+                            title="Bajar paso"
+                        >
+                            <i class="ph-bold ph-arrow-down text-xs"></i>
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="removeEditSubtask(${index})"
+                            class="p-1 text-slate-400 hover:text-rose-400 cursor-pointer"
+                            title="Eliminar paso"
+                        >
+                            <i class="ph-bold ph-trash text-xs"></i>
+                        </button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function addEditSubtask() {
+            const text = editNewStepInput.value.trim();
+            if (!text) return;
+
+            editingSubtasks.push({
+                id: 'st-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5),
+                title: text,
+                completed: false
+            });
+            editNewStepInput.value = '';
+            renderEditSubtasks();
+            editNewStepInput.focus();
+        }
+
+        window.toggleEditSubtask = function(index) {
+            if (!editingSubtasks[index]) return;
+            editingSubtasks[index].completed = !editingSubtasks[index].completed;
+            renderEditSubtasks();
+        };
+
+        window.updateEditSubtaskTitle = function(index, value) {
+            if (!editingSubtasks[index]) return;
+            editingSubtasks[index].title = value;
+        };
+
+        window.moveEditSubtask = function(index, direction) {
+            const target = index + direction;
+            if (target < 0 || target >= editingSubtasks.length) return;
+            const temp = editingSubtasks[index];
+            editingSubtasks[index] = editingSubtasks[target];
+            editingSubtasks[target] = temp;
+            renderEditSubtasks();
+        };
+
+        window.removeEditSubtask = function(index) {
+            editingSubtasks.splice(index, 1);
+            renderEditSubtasks();
+        };
+        // Eventos para añadir pasos borrador en el formulario principal
+        addDraftStepBtn.addEventListener('click', addDraftStep);
+        draftStepInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addDraftStep();
+            }
+        });
+
+        // Eventos para añadir pasos en el modal de edición
+        editAddStepBtn.addEventListener('click', addEditSubtask);
+        editNewStepInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addEditSubtask();
+            }
+        });
+
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = taskTitleInput.value.trim();
+            if (!title) return;
+
+            // Si quedó texto escrito en el input de paso sin pulsar '+', lo incluimos también
+            const pendingStep = draftStepInput.value.trim();
+            if (pendingStep) {
+                draftSubtasks.push({
+                    id: 'draft-' + Date.now(),
+                    title: pendingStep,
+                    completed: false
+                });
+                draftStepInput.value = '';
+            }
+
+            const tag = taskTagSelect.value;
+            const dueDate = taskDateInput.value;
+
+            addTask(selectedFormCategory, title, tag, dueDate, draftSubtasks);
+
+            taskTitleInput.value = '';
+            taskDateInput.value = '';
+            draftSubtasks = [];
+            renderDraftSubtasks();
+            taskTitleInput.focus();
+        });
+
+        editTaskCategory.addEventListener('change', (e) => {
+            populateTagSelect(editTaskTag, e.target.value);
+        });
+
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = editTaskId.value;
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const newTitle = editTaskTitle.value.trim();
+            if (!newTitle) return;
+
+            task.category = editTaskCategory.value;
+            task.title = newTitle;
+            task.tag = editTaskTag.value;
+            task.dueDate = editTaskDate.value;
+            task.subtasks = editingSubtasks
+                .filter(s => s.title.trim() !== '')
+                .map(s => ({ ...s, title: s.title.trim() }));
+
+            saveTasks();
+            renderTasks();
+            closeModal();
+            showToast('Actividad y pasos actualizados', 'success');
+        });
+
+        // Selectores libres de color (<input type="color">)
+        customBtnColorInput.addEventListener('input', (e) => {
+            applyThemeColors({ btnPrimary: e.target.value });
+        });
+        customDutyColorInput.addEventListener('input', (e) => {
+            applyThemeColors({ dutyAccent: e.target.value });
+            renderTasks();
+        });
+        customLeisureColorInput.addEventListener('input', (e) => {
+            applyThemeColors({ leisureAccent: e.target.value });
+            renderTasks();
+        });
+
+        // Botón restablecer colores por defecto
+        resetColorsBtn.addEventListener('click', () => {
+            applyThemeColors(DEFAULT_THEME);
+            renderTasks();
+            showToast('Colores restablecidos por defecto', 'info');
+        });
+
+        // Selector de categoría en el formulario principal y panel de colores
+        catBtnDuty.addEventListener('click', () => setFormCategory('duty'));
+        catBtnLeisure.addEventListener('click', () => setFormCategory('leisure'));
+
+        toggleThemePanelBtn.addEventListener('click', () => {
+            const isHidden = themeCustomizerPanel.classList.toggle('hidden');
+            toggleThemePanelBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+
+        document.getElementById('closeEditModal').addEventListener('click', closeModal);
+        document.getElementById('cancelEditBtn').addEventListener('click', closeModal);
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) closeModal();
+        });
+
+        // Buscador en tiempo real
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+            renderTasks();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderTasks();
+        });
+
+        // Filtros rápidos
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.classList.add('text-slate-400', 'hover:text-slate-100', 'hover:bg-white/[0.06]');
+                });
+                btn.classList.add('active');
+                btn.classList.remove('text-slate-400', 'hover:text-slate-100', 'hover:bg-white/[0.06]');
+
+                currentFilter = btn.dataset.filter;
+                renderTasks();
+            });
+        });
+
+        // Limpiar completadas
+        clearCompletedBtn.addEventListener('click', () => {
+            const beforeCount = tasks.length;
+            tasks = tasks.filter(t => !t.completed);
+            const removed = beforeCount - tasks.length;
+            if (removed > 0) {
+                saveTasks();
+                renderTasks();
+                showToast(`Se limpiaron ${removed} tarea${removed === 1 ? '' : 's'} completada${removed === 1 ? '' : 's'}`, 'info');
+            }
+        });
+
+        // Exportar a JSON
+        exportBtn.addEventListener('click', () => {
+            try {
+                // Aseguramos que todas las tareas lleven sus subtareas normalizadas al exportar
+                const payload = tasks.map(t => normalizeTask(t, false));
+                const totalSteps = payload.reduce((acc, t) => acc + t.subtasks.length, 0);
+                const dataStr = JSON.stringify(payload, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `equilibra-tareas-${dateStamp}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(`Exportadas ${payload.length} tareas y ${totalSteps} pasos`, 'success');
+            } catch (err) {
+                showToast('No se pudo exportar el archivo', 'error');
+            }
+        });
+
+        // Importar desde JSON
+        importInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    const rawList = Array.isArray(parsed)
+                        ? parsed
+                        : (Array.isArray(parsed?.tasks) ? parsed.tasks : null);
+
+                    if (!rawList) throw new Error('Formato inválido');
+
+                    const validTasks = rawList
+                        .filter(item =>
+                            item && typeof item.title === 'string' &&
+                            (item.category === 'duty' || item.category === 'leisure')
+                        )
+                        .map(item => normalizeTask(item, true));
+
+                    const totalSteps = validTasks.reduce((acc, t) => acc + t.subtasks.length, 0);
+
+                    // Reiniciamos filtros activos para que todas las tareas y pasos importados sean visibles al instante
+                    currentFilter = 'all';
+                    searchQuery = '';
+                    searchInput.value = '';
+                    clearSearchBtn.classList.add('hidden');
+                    filterBtns.forEach(b => {
+                        const isAll = b.dataset.filter === 'all';
+                        b.classList.toggle('active', isAll);
+                        b.classList.toggle('text-slate-400', !isAll);
+                    });
+
+                    tasks = validTasks;
+                    saveTasks();
+                    renderTasks();
+                    showToast(`Importadas ${validTasks.length} tareas con ${totalSteps} pasos`, 'success');
+                } catch (err) {
+                    showToast('El archivo JSON no es válido', 'error');
+                } finally {
+                    importInput.value = '';
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // Arranque inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            initColorSwatches();
+            loadThemeColors();
+            setFormCategory('duty');
+            loadTasks();
+            renderTasks();
+        });
+    </script>
+</body>
+</html>
